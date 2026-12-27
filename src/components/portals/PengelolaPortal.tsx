@@ -4,8 +4,10 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
+  Camera,
   Clock,
   Download,
+  Eye,
   FileText,
   Flame,
   Home,
@@ -26,6 +28,7 @@ import { PortalShell, type NavMenuItem } from '@/components/PortalShell';
 import { DashboardSkeleton } from '@/components/PortalSkeleton';
 import { AuditAndWaLogsPanel } from '@/components/shared/AuditAndWaLogsPanel';
 import { SafetyManagementPanel } from '@/components/shared/SafetyManagementPanel';
+import { TicketDetailDrawer } from '@/components/shared/TicketDetailDrawer';
 import {
   normalizeOccupancyState,
   UnitOccupancyPanel,
@@ -79,6 +82,12 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
   const [ticketFilter, setTicketFilter] = useState<TicketFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [busyTicketId, setBusyTicketId] = useState<string | null>(null);
+  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
+
+  const detailTicket = useMemo(
+    () => tickets.find((t) => t.id === detailTicketId) ?? null,
+    [tickets, detailTicketId]
+  );
 
   const loadAll = useCallback(async () => {
     const supabase = createClient();
@@ -725,7 +734,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] border-separate border-spacing-y-1.5 text-left text-[13.5px]">
+                  <table className="w-full min-w-[740px] border-separate border-spacing-y-1.5 text-left text-[13.5px]">
                     <thead>
                       <tr className="text-[12px] font-semibold text-muted">
                         <th className="rounded-l-xl bg-canvas px-4 py-3">Laporan</th>
@@ -733,13 +742,16 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                         <th className="bg-canvas px-4 py-3">Keluhan</th>
                         <th className="bg-canvas px-4 py-3">Prioritas</th>
                         <th className="bg-canvas px-4 py-3">Target 24 Jam</th>
-                        <th className="rounded-r-xl bg-canvas px-4 py-3">Status</th>
+                        <th className="bg-canvas px-4 py-3">Status</th>
+                        <th className="rounded-r-xl bg-canvas px-4 py-3 text-right">
+                          Detail
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {metrics.topOpen6.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="px-4 py-10 text-center text-muted">
+                          <td colSpan={7} className="px-4 py-10 text-center text-muted">
                             Semua laporan warga sudah selesai ditangani.
                           </td>
                         </tr>
@@ -782,8 +794,18 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                                   {within ? 'Tepat waktu' : 'Melewati 24 jam'}
                                 </StatusChip>
                               </td>
-                              <td className="whitespace-nowrap rounded-r-xl px-4 py-3.5">
+                              <td className="whitespace-nowrap px-4 py-3.5">
                                 <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                              </td>
+                              <td className="whitespace-nowrap rounded-r-xl px-4 py-3.5 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailTicketId(t.id)}
+                                  className="btn-secondary inline-flex min-h-[36px] items-center gap-1.5 px-3 text-[12.5px]"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>Detail</span>
+                                </button>
                               </td>
                             </tr>
                           );
@@ -889,6 +911,11 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                           const hours = getTicketResponseHours(t);
                           const status = getTicketStatusChip(t);
                           const isBusy = busyTicketId === t.id;
+                          const photoCount = [
+                            t.photo_report_url,
+                            t.photo_before_url,
+                            t.photo_after_url,
+                          ].filter(Boolean).length;
                           const sevTone =
                             t.severity === 'tinggi'
                               ? 'danger'
@@ -915,8 +942,16 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                               </td>
 
                               <td className="max-w-xs px-4 py-4">
-                                <div className="font-semibold text-ink">
-                                  {CATEGORY_LABELS[t.category]}
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-semibold text-ink">
+                                    {CATEGORY_LABELS[t.category]}
+                                  </span>
+                                  {photoCount > 0 && (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">
+                                      <Camera className="h-3 w-3" />
+                                      {photoCount} foto
+                                    </span>
+                                  )}
                                 </div>
                                 <div className="mt-0.5 text-[12px] text-muted">
                                   {t.location}
@@ -972,40 +1007,51 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                               </td>
 
                               <td className="whitespace-nowrap rounded-r-xl px-4 py-4">
-                                {t.stage === 0 && !t.confirmed_at && (
+                                <div className="flex flex-wrap items-center gap-2">
                                   <button
                                     type="button"
-                                    disabled={isBusy}
-                                    onClick={() => handleTriage(t)}
-                                    className="btn-primary min-h-[38px] px-4 text-[13px]"
+                                    onClick={() => setDetailTicketId(t.id)}
+                                    className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3 text-[12.5px]"
                                   >
-                                    {isBusy ? 'Menyimpan...' : 'Cek laporan'}
+                                    <Eye className="h-3.5 w-3.5" />
+                                    <span>Detail</span>
                                   </button>
-                                )}
 
-                                {t.stage === 1 && !t.confirmed_at && (
-                                  <select
-                                    aria-label={`Pilih teknisi untuk Laporan #${t.ticket_number}`}
-                                    defaultValue=""
-                                    disabled={isBusy}
-                                    onChange={(e) =>
-                                      handleAssignTechnician(t, e.target.value)
-                                    }
-                                    className="field-control min-h-[38px] px-3 text-[13px] font-semibold"
-                                  >
-                                    <option value="" disabled>
-                                      Pilih teknisi...
-                                    </option>
-                                    {technicians.map((tech) => (
-                                      <option key={tech.id} value={tech.id}>
-                                        {tech.full_name}
+                                  {t.stage === 0 && !t.confirmed_at && (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => handleTriage(t)}
+                                      className="btn-primary min-h-[38px] px-4 text-[13px]"
+                                    >
+                                      {isBusy ? 'Menyimpan...' : 'Cek laporan'}
+                                    </button>
+                                  )}
+
+                                  {t.stage === 1 && !t.confirmed_at && (
+                                    <select
+                                      aria-label={`Pilih teknisi untuk Laporan #${t.ticket_number}`}
+                                      defaultValue=""
+                                      disabled={isBusy}
+                                      onChange={(e) =>
+                                        handleAssignTechnician(t, e.target.value)
+                                      }
+                                      className="field-control min-h-[38px] px-3 text-[13px] font-semibold"
+                                    >
+                                      <option value="" disabled>
+                                        Pilih teknisi...
                                       </option>
-                                    ))}
-                                  </select>
-                                )}
+                                      {technicians.map((tech) => (
+                                        <option key={tech.id} value={tech.id}>
+                                          {tech.full_name}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                </div>
 
                                 {t.stage >= 2 && (
-                                  <div className="text-[13px]">
+                                  <div className="mt-2 text-[12.5px]">
                                     <div className="font-semibold text-ink">
                                       {t.technician_name || 'Teknisi ditugaskan'}
                                     </div>
@@ -1038,6 +1084,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
               occupantHistory={occupantHistory}
               tickets={tickets}
               onRefresh={loadAll}
+              onOpenTicket={(t) => setDetailTicketId(t.id)}
             />
           )}
 
@@ -1058,6 +1105,13 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
           )}
         </>
       )}
+
+      <TicketDetailDrawer
+        ticket={detailTicket}
+        onClose={() => setDetailTicketId(null)}
+        onTriage={handleTriage}
+        busy={Boolean(detailTicket && busyTicketId === detailTicket.id)}
+      />
     </PortalShell>
   );
 }

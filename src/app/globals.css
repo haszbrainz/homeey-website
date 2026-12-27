@@ -294,6 +294,34 @@
   animation: fadeSlideUp 260ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+@keyframes drawerBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerPanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.drawer-backdrop {
+  animation: drawerBackdropIn 180ms ease-out both;
+}
+
+.drawer-panel {
+  animation: drawerPanelIn 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -321,6 +349,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-enter,
+  .drawer-backdrop,
+  .drawer-panel,
   .skeleton {
     animation: none;
   }

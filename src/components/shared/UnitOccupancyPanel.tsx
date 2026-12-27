@@ -2,10 +2,11 @@
 
 import {
   Building2,
+  Camera,
   Check,
   Copy,
   Download,
-  History,
+  Eye,
   Home,
   KeyRound,
   Mail,
@@ -15,13 +16,16 @@ import {
   Search,
   ShieldCheck,
   UserCheck,
+  Wrench,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { SideDrawer } from '@/components/SideDrawer';
 import { StatusChip } from '@/components/StatusChip';
 import { useToast } from '@/components/ToastProvider';
+import { CATEGORY_LABELS } from '@/lib/constants';
 import { downloadCsvFile, getCsvDateStamp } from '@/lib/csv';
-import { formatDateOnly } from '@/lib/format';
+import { formatDateOnly, getTicketStatusChip } from '@/lib/format';
 import type {
   Ticket,
   UnitOccupantHistory,
@@ -45,6 +49,7 @@ interface UnitOccupancyPanelProps {
   canProvision?: boolean;
   accessToken?: string | null;
   onRefresh: () => Promise<void> | void;
+  onOpenTicket?: (ticket: Ticket) => void;
 }
 
 export function normalizeOccupancyState(row: UnitOccupancyRow): NormalizedOccupancy {
@@ -75,6 +80,7 @@ export function UnitOccupancyPanel({
   canProvision = false,
   accessToken = null,
   onRefresh,
+  onOpenTicket,
 }: UnitOccupancyPanelProps) {
   const { notify } = useToast();
 
@@ -90,15 +96,6 @@ export function UnitOccupancyPanel({
   const [batchBusy, setBatchBusy] = useState(false);
   const [recentCreated, setRecentCreated] = useState<ProvisionedAccountInfo[]>([]);
 
-  useEffect(() => {
-    if (!selectedUnitCode) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedUnitCode(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedUnitCode]);
-
   const counts = useMemo(() => {
     let kosong = 0;
     let terisi = 0;
@@ -112,13 +109,12 @@ export function UnitOccupancyPanel({
     return { total: units.length, kosong, terisi, belumAdaAkun };
   }, [units]);
 
-  const ticketCountByUnit = useMemo(() => {
-    const map = new Map<string, { total: number; open: number }>();
+  const ticketsByUnit = useMemo(() => {
+    const map = new Map<string, Ticket[]>();
     for (const t of tickets) {
-      const prev = map.get(t.unit_code) ?? { total: 0, open: 0 };
-      prev.total += 1;
-      if (!t.confirmed_at) prev.open += 1;
-      map.set(t.unit_code, prev);
+      const list = map.get(t.unit_code) ?? [];
+      list.push(t);
+      map.set(t.unit_code, list);
     }
     return map;
   }, [tickets]);
@@ -171,7 +167,6 @@ export function UnitOccupancyPanel({
       return hay.includes(q);
     });
 
-    // Tampilkan rumah yang sudah punya akun (kosong & terisi) di urutan atas agar mudah dipantau
     const rank: Record<NormalizedOccupancy, number> = {
       kosong: 0,
       terisi: 1,
@@ -191,10 +186,19 @@ export function UnitOccupancyPanel({
     [units, selectedUnitCode]
   );
 
+  const selectedState: NormalizedOccupancy | null = selectedUnit
+    ? normalizeOccupancyState(selectedUnit)
+    : null;
+
   const selectedHistory = useMemo(() => {
     if (!selectedUnitCode) return [];
     return historyByUnit.get(selectedUnitCode) ?? [];
   }, [historyByUnit, selectedUnitCode]);
+
+  const selectedTickets = useMemo(() => {
+    if (!selectedUnitCode) return [];
+    return ticketsByUnit.get(selectedUnitCode) ?? [];
+  }, [ticketsByUnit, selectedUnitCode]);
 
   const handleCopyText = async (key: string, value: string, label: string) => {
     try {
@@ -312,7 +316,7 @@ export function UnitOccupancyPanel({
           ? 'Rumah kosong (detail belum diisi)'
           : 'Belum ada akun';
       const histCount = historyByUnit.get(u.unit_code)?.length ?? 0;
-      const ticketStats = ticketCountByUnit.get(u.unit_code);
+      const unitTickets = ticketsByUnit.get(u.unit_code) ?? [];
 
       return [
         `Blok ${u.unit_code}`,
@@ -325,7 +329,7 @@ export function UnitOccupancyPanel({
         u.moved_in_at ? formatDateOnly(u.moved_in_at) : '-',
         formatDateOnly(u.warranty_end_date),
         histCount,
-        ticketStats?.total ?? 0,
+        unitTickets.length,
       ];
     });
 
@@ -494,7 +498,7 @@ export function UnitOccupancyPanel({
               Daftar Hunian &amp; Akun Rumah
             </h2>
             <p className="mt-1 text-[13.5px] text-muted">
-              Rumah yang masih kosong terlihat dari akun permanennya yang belum berisi data penghuni. Seluruh riwayat perbaikan dan penghuni tetap tersimpan utuh saat rumah berganti pemilik.
+              Rumah yang masih kosong terlihat dari akun permanennya yang belum berisi data penghuni. Klik Detail untuk melihat informasi rumah, riwayat penghuni, dan catatan perbaikannya.
             </p>
           </div>
 
@@ -550,7 +554,10 @@ export function UnitOccupancyPanel({
                     className="field-control min-h-[40px] min-w-[180px] bg-surface px-3 text-[13px] font-semibold"
                   >
                     {[1, 2, 5, 10, unitsWithoutAccount.length]
-                      .filter((v, i, arr) => v <= unitsWithoutAccount.length && arr.indexOf(v) === i)
+                      .filter(
+                        (v, i, arr) =>
+                          v <= unitsWithoutAccount.length && arr.indexOf(v) === i
+                      )
                       .map((n) => (
                         <option key={n} value={n}>
                           {n === unitsWithoutAccount.length
@@ -606,7 +613,9 @@ export function UnitOccupancyPanel({
                   .slice(0, 6)
                   .map((u) => `Blok ${u.unit_code}`)
                   .join(', ')}
-                {Math.min(batchCount, unitsWithoutAccount.length) > 6 ? ', dan seterusnya' : ''}
+                {Math.min(batchCount, unitsWithoutAccount.length) > 6
+                  ? ', dan seterusnya'
+                  : ''}
               </span>{' '}
               tanpa mengubah rumah yang sudah berjalan.
             </p>
@@ -687,7 +696,7 @@ export function UnitOccupancyPanel({
                 filteredUnits.map((unit) => {
                   const state = normalizeOccupancyState(unit);
                   const histCount = historyByUnit.get(unit.unit_code)?.length ?? 0;
-                  const ticketStat = ticketCountByUnit.get(unit.unit_code);
+                  const unitTickets = ticketsByUnit.get(unit.unit_code) ?? [];
                   const isProvisioning = busyUnitCode === unit.unit_code;
 
                   return (
@@ -767,7 +776,7 @@ export function UnitOccupancyPanel({
                               {unit.moved_in_at
                                 ? `Menghuni sejak ${formatDateOnly(unit.moved_in_at)}`
                                 : 'Penghuni aktif'}
-                              {histCount > 1 ? ` · ${histCount} riwayat penghuni` : ''}
+                              {histCount > 1 ? ` · ${histCount} penghuni tercatat` : ''}
                             </div>
                           </div>
                         ) : state === 'kosong' ? (
@@ -780,9 +789,7 @@ export function UnitOccupancyPanel({
                             </div>
                           </div>
                         ) : (
-                          <div className="text-[13px] text-muted">
-                            Belum tersedia
-                          </div>
+                          <div className="text-[13px] text-muted">Belum tersedia</div>
                         )}
                       </td>
 
@@ -802,9 +809,9 @@ export function UnitOccupancyPanel({
                         ) : (
                           <div>
                             <div>Garansi s.d. {formatDateOnly(unit.warranty_end_date)}</div>
-                            {ticketStat && ticketStat.total > 0 && (
-                              <div className="mt-0.5 text-primary font-medium">
-                                {ticketStat.total} catatan perbaikan tersimpan
+                            {unitTickets.length > 0 && (
+                              <div className="mt-0.5 font-medium text-primary">
+                                {unitTickets.length} catatan perbaikan tersimpan
                               </div>
                             )}
                           </div>
@@ -813,18 +820,14 @@ export function UnitOccupancyPanel({
 
                       <td className="whitespace-nowrap rounded-r-xl px-4 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-2">
-                          {state !== 'belum_ada_akun' && (
-                            <button
-                              type="button"
-                              onClick={() => setSelectedUnitCode(unit.unit_code)}
-                              className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 text-[12.5px]"
-                            >
-                              <History className="h-3.5 w-3.5" />
-                              <span>
-                                Riwayat{histCount > 0 ? ` (${histCount})` : ''}
-                              </span>
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedUnitCode(unit.unit_code)}
+                            className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 text-[12.5px]"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Detail</span>
+                          </button>
 
                           {state === 'belum_ada_akun' && canProvision && (
                             <button
@@ -837,12 +840,6 @@ export function UnitOccupancyPanel({
                               <span>{isProvisioning ? 'Membuat...' : 'Buat akun'}</span>
                             </button>
                           )}
-
-                          {state === 'belum_ada_akun' && !canProvision && (
-                            <span className="text-[12px] text-muted">
-                              Dibuat oleh Master
-                            </span>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -854,154 +851,379 @@ export function UnitOccupancyPanel({
         </div>
       </section>
 
-      {/* Modal Riwayat Penghuni Rumah */}
-      {selectedUnit && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="occupant-history-title"
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/45 p-4"
-          onClick={() => setSelectedUnitCode(null)}
-        >
-          <div
-            className="surface-card max-h-[86dvh] w-full max-w-xl overflow-y-auto p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3
-                  id="occupant-history-title"
-                  className="text-[18px] font-bold text-ink"
-                >
-                  Riwayat Penghuni Blok {selectedUnit.unit_code}
-                </h3>
-                <p className="mt-1 text-[13px] text-muted">
-                  Jejak penghuni rumah dari awal hingga sekarang dalam satu akun permanen.
-                </p>
-              </div>
+      {/* Half-Screen Floating Detail Drawer (rendered via Portal over full screen) */}
+      <SideDrawer
+        open={Boolean(selectedUnit)}
+        onClose={() => setSelectedUnitCode(null)}
+        title={selectedUnit ? `Detail Rumah Blok ${selectedUnit.unit_code}` : ''}
+        subtitle="Informasi akun rumah permanen, penghuni aktif, riwayat pergantian penghuni, dan laporan perawatannya."
+        headerBadge={
+          selectedState === 'terisi' ? (
+            <StatusChip tone="ok">Sudah dihuni</StatusChip>
+          ) : selectedState === 'kosong' ? (
+            <StatusChip tone="warning">Rumah kosong</StatusChip>
+          ) : selectedState === 'belum_ada_akun' ? (
+            <StatusChip tone="info">Belum ada akun</StatusChip>
+          ) : null
+        }
+        footer={
+          selectedUnit && (
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setSelectedUnitCode(null)}
-                aria-label="Tutup riwayat penghuni"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-canvas text-muted transition-colors hover:text-ink"
+                className="btn-secondary min-w-[110px] px-5 text-[13.5px]"
               >
-                <X className="h-4 w-4" />
+                Tutup
               </button>
-            </div>
 
-            {/* Ringkasan permanen rumah */}
-            <div className="tonal-block mt-5 grid gap-3 p-4 sm:grid-cols-3">
-              <div>
-                <div className="text-[11.5px] font-medium text-muted">
-                  Kode akun rumah
-                </div>
-                <div className="mt-0.5 font-mono text-[13.5px] font-semibold text-primary">
-                  {selectedUnit.account_username ?? '-'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11.5px] font-medium text-muted">
-                  Riwayat perbaikan
-                </div>
-                <div className="mt-0.5 text-[13.5px] font-semibold text-ink tabular-nums">
-                  {ticketCountByUnit.get(selectedUnit.unit_code)?.total ?? 0} laporan tersimpan
-                </div>
-              </div>
-              <div>
-                <div className="text-[11.5px] font-medium text-muted">
-                  Masa garansi
-                </div>
-                <div className="mt-0.5 text-[13.5px] font-semibold text-ink tabular-nums">
-                  s.d. {formatDateOnly(selectedUnit.warranty_end_date)}
-                </div>
-              </div>
-            </div>
+              {selectedState === 'kosong' && selectedUnit.account_username && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyText(
+                      `drawer-${selectedUnit.unit_code}`,
+                      selectedUnit.account_username!,
+                      `Kode akun Blok ${selectedUnit.unit_code}`
+                    )
+                  }
+                  className="btn-primary inline-flex min-w-[160px] items-center justify-center gap-2 px-5 text-[13.5px]"
+                >
+                  <Copy className="h-4 w-4" />
+                  <span>Salin kode akun</span>
+                </button>
+              )}
 
-            <div
-              className="mt-4 flex items-start gap-2.5 rounded-xl px-4 py-3 text-[12.5px]"
-              style={{ backgroundColor: 'var(--primary-soft)', color: 'var(--primary)' }}
-            >
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                Seluruh Rapor Rumah, foto perbaikan teknisi, dan garansi Blok{' '}
-                {selectedUnit.unit_code} tetap melekat pada akun rumah ini meski berganti penghuni.
-              </span>
+              {selectedState === 'belum_ada_akun' && canProvision && (
+                <button
+                  type="button"
+                  disabled={busyUnitCode === selectedUnit.unit_code}
+                  onClick={() => handleProvisionSingle(selectedUnit.unit_code)}
+                  className="btn-primary inline-flex min-w-[160px] items-center justify-center gap-2 px-5 text-[13.5px]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>
+                    {busyUnitCode === selectedUnit.unit_code
+                      ? 'Membuat akun...'
+                      : 'Buat akun rumah'}
+                  </span>
+                </button>
+              )}
             </div>
+          )
+        }
+      >
+        {selectedUnit && selectedState && (
+          <div className="space-y-6">
+            {/* Bagian 1: Informasi Rumah & Akun Permanen */}
+            <section className="space-y-3">
+              <div>
+                <h3 className="text-[14.5px] font-bold text-ink">
+                  Informasi Rumah &amp; Akun Permanen
+                </h3>
+                <p className="mt-0.5 text-[12.5px] text-muted">
+                  Satu rumah terhubung ke satu akun permanen sepanjang usia hunian.
+                </p>
+              </div>
 
-            <div className="mt-5 space-y-3">
-              {selectedHistory.length === 0 ? (
-                <div className="tonal-block px-5 py-8 text-center">
-                  <KeyRound className="mx-auto h-7 w-7 text-muted" />
-                  <div className="mt-2.5 text-[14px] font-semibold text-ink">
-                    Belum ada penghuni yang tercatat
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="tonal-block p-3.5">
+                  <div className="text-[11.5px] font-medium text-muted">Blok Rumah</div>
+                  <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
+                    Blok {selectedUnit.unit_code} · Taman Lestari
                   </div>
-                  <p className="mt-1 text-[13px] text-muted">
-                    Akun rumah Blok {selectedUnit.unit_code} masih kosong. Riwayat akan tercatat otomatis saat penghuni pertama melengkapi datanya di aplikasi Mobile.
+                </div>
+
+                <div className="tonal-block p-3.5">
+                  <div className="text-[11.5px] font-medium text-muted">
+                    Kode Akun Permanen
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[14px] font-semibold text-primary">
+                      {selectedUnit.account_username ?? 'Belum dibuat'}
+                    </span>
+                    {selectedUnit.account_username && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyText(
+                            `drawer-code-${selectedUnit.unit_code}`,
+                            selectedUnit.account_username!,
+                            `Kode akun Blok ${selectedUnit.unit_code}`
+                          )
+                        }
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface text-muted transition-colors hover:text-ink"
+                        title="Salin kode akun"
+                      >
+                        {copiedKey === `drawer-code-${selectedUnit.unit_code}` ? (
+                          <Check className="h-3.5 w-3.5 text-primary" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="tonal-block p-3.5">
+                  <div className="text-[11.5px] font-medium text-muted">
+                    Tanggal Serah Terima
+                  </div>
+                  <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
+                    {formatDateOnly(selectedUnit.handover_date)}
+                  </div>
+                </div>
+
+                <div className="tonal-block p-3.5">
+                  <div className="text-[11.5px] font-medium text-muted">
+                    Masa Garansi Bangunan
+                  </div>
+                  <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
+                    Berlaku s.d. {formatDateOnly(selectedUnit.warranty_end_date)}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className="flex items-start gap-2.5 rounded-xl px-4 py-3 text-[12.5px]"
+                style={{
+                  backgroundColor: 'var(--primary-soft)',
+                  color: 'var(--primary)',
+                }}
+              >
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Seluruh Rapor Rumah, foto perbaikan teknisi, dan masa garansi Blok{' '}
+                  {selectedUnit.unit_code} tetap tersimpan utuh saat rumah dijual atau berganti penghuni.
+                </span>
+              </div>
+            </section>
+
+            {/* Bagian 2: Penghuni Aktif */}
+            <section className="space-y-3">
+              <h3 className="text-[14.5px] font-bold text-ink">
+                Data Penghuni Aktif
+              </h3>
+
+              {selectedState === 'terisi' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="tonal-block p-3.5">
+                    <div className="text-[11.5px] font-medium text-muted">
+                      Nama Lengkap
+                    </div>
+                    <div className="mt-1 text-[14px] font-semibold text-ink">
+                      {selectedUnit.occupant_name}
+                    </div>
+                  </div>
+                  <div className="tonal-block p-3.5">
+                    <div className="text-[11.5px] font-medium text-muted">
+                      Status Hunian
+                    </div>
+                    <div className="mt-1 text-[14px] font-semibold text-ink">
+                      {residentTypeLabel(selectedUnit.resident_type)}
+                    </div>
+                  </div>
+                  <div className="tonal-block p-3.5">
+                    <div className="text-[11.5px] font-medium text-muted">
+                      Nomor WhatsApp
+                    </div>
+                    <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
+                      {formatPhoneDisplay(selectedUnit.phone_wa)}
+                    </div>
+                  </div>
+                  <div className="tonal-block p-3.5">
+                    <div className="text-[11.5px] font-medium text-muted">
+                      Email Penghuni
+                    </div>
+                    <div className="mt-1 truncate text-[14px] font-semibold text-ink">
+                      {selectedUnit.resident_email || 'Belum diisi'}
+                    </div>
+                  </div>
+                </div>
+              ) : selectedState === 'kosong' ? (
+                <div
+                  className="rounded-xl p-4 text-[13px]"
+                  style={{
+                    backgroundColor: 'var(--warn-bg)',
+                    color: 'var(--warn-fg)',
+                  }}
+                >
+                  <div className="font-bold">Detail penghuni masih kosong</div>
+                  <p className="mt-1 opacity-90">
+                    Akun permanen{' '}
+                    <span className="font-mono font-bold">
+                      {selectedUnit.account_username}
+                    </span>{' '}
+                    sudah aktif dan siap diberikan kepada penghuni baru untuk dilengkapi melalui aplikasi Mobile.
                   </p>
                 </div>
               ) : (
-                selectedHistory.map((item) => {
-                  const isCurrent = item.ended_at === null;
-                  const periodLabel = isCurrent
-                    ? `Sejak ${formatDateOnly(item.started_at)}`
-                    : `${formatDateOnly(item.started_at)} sampai ${formatDateOnly(item.ended_at)}`;
+                <div className="tonal-block p-4 text-[13px] text-muted">
+                  Rumah ini belum memiliki akun permanen. Admin Utama dapat membuatkan akun kapan saja saat siap diserahterimakan.
+                </div>
+              )}
+            </section>
 
-                  return (
-                    <div key={item.id} className="tonal-block p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex items-start gap-3">
-                          <span
-                            className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor: isCurrent
-                                ? 'var(--primary)'
-                                : 'var(--muted)',
-                            }}
-                          />
-                          <div>
-                            <div className="text-[14.5px] font-semibold text-ink">
-                              {item.occupant_name}
-                            </div>
-                            <div className="mt-0.5 text-[12.5px] text-muted tabular-nums">
-                              {residentTypeLabel(item.resident_type)} · {periodLabel}
+            {/* Bagian 3: Riwayat Pergantian Penghuni */}
+            <section className="space-y-3">
+              <div>
+                <h3 className="text-[14.5px] font-bold text-ink">
+                  Riwayat Penghuni ({selectedHistory.length})
+                </h3>
+                <p className="mt-0.5 text-[12.5px] text-muted">
+                  Jejak penghuni dari awal hingga pemilik atau penyewa saat ini.
+                </p>
+              </div>
+
+              {selectedHistory.length === 0 ? (
+                <div className="tonal-block px-5 py-6 text-center text-[13px] text-muted">
+                  Belum ada penghuni yang tercatat pada rumah ini.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {selectedHistory.map((item) => {
+                    const isCurrent = item.ended_at === null;
+                    const periodLabel = isCurrent
+                      ? `Sejak ${formatDateOnly(item.started_at)}`
+                      : `${formatDateOnly(item.started_at)} sampai ${formatDateOnly(item.ended_at)}`;
+
+                    return (
+                      <div key={item.id} className="tonal-block p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-start gap-3">
+                            <span
+                              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{
+                                backgroundColor: isCurrent
+                                  ? 'var(--primary)'
+                                  : 'var(--muted)',
+                              }}
+                            />
+                            <div>
+                              <div className="text-[14px] font-semibold text-ink">
+                                {item.occupant_name}
+                              </div>
+                              <div className="mt-0.5 text-[12.5px] text-muted tabular-nums">
+                                {residentTypeLabel(item.resident_type)} · {periodLabel}
+                              </div>
                             </div>
                           </div>
+                          <StatusChip tone={isCurrent ? 'ok' : 'info'}>
+                            {isCurrent ? 'Aktif' : 'Sebelumnya'}
+                          </StatusChip>
                         </div>
-                        <StatusChip tone={isCurrent ? 'ok' : 'info'}>
-                          {isCurrent ? 'Penghuni aktif' : 'Sebelumnya'}
-                        </StatusChip>
+
+                        {item.handover_note?.trim() && (
+                          <div className="mt-2 pl-5 text-[12.5px] text-ink/85">
+                            {item.handover_note}
+                          </div>
+                        )}
+
+                        {(item.contact_phone || item.contact_email) && (
+                          <div className="mt-2 flex flex-wrap items-center gap-4 pl-5 text-[12px] text-muted tabular-nums">
+                            {item.contact_phone && (
+                              <span className="inline-flex items-center gap-1.5">
+                                <Phone className="h-3.5 w-3.5" />
+                                {formatPhoneDisplay(item.contact_phone)}
+                              </span>
+                            )}
+                            {item.contact_email && (
+                              <span className="inline-flex items-center gap-1.5">
+                                <Mail className="h-3.5 w-3.5" />
+                                {item.contact_email}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
-
-                      {item.handover_note?.trim() && (
-                        <div className="mt-2.5 pl-5 text-[12.5px] text-ink/85">
-                          {item.handover_note}
-                        </div>
-                      )}
-
-                      {(item.contact_phone || item.contact_email) && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-4 pl-5 text-[12px] text-muted tabular-nums">
-                          {item.contact_phone && (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Phone className="h-3.5 w-3.5" />
-                              {formatPhoneDisplay(item.contact_phone)}
-                            </span>
-                          )}
-                          {item.contact_email && (
-                            <span className="inline-flex items-center gap-1.5">
-                              <Mail className="h-3.5 w-3.5" />
-                              {item.contact_email}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })
+                    );
+                  })}
+                </div>
               )}
-            </div>
+            </section>
+
+            {/* Bagian 4: Catatan Laporan Perawatan Rumah Ini */}
+            <section className="space-y-3">
+              <div>
+                <h3 className="text-[14.5px] font-bold text-ink">
+                  Catatan Perawatan Rumah ({selectedTickets.length})
+                </h3>
+                <p className="mt-0.5 text-[12.5px] text-muted">
+                  Riwayat perbaikan yang melekat pada Blok {selectedUnit.unit_code}.
+                </p>
+              </div>
+
+              {selectedTickets.length === 0 ? (
+                <div className="tonal-block px-5 py-6 text-center text-[13px] text-muted">
+                  Belum ada laporan perawatan yang tercatat untuk rumah ini.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {selectedTickets.map((t) => {
+                    const st = getTicketStatusChip(t);
+                    const photoCount = [
+                      t.photo_report_url,
+                      t.photo_before_url,
+                      t.photo_after_url,
+                    ].filter(Boolean).length;
+
+                    return (
+                      <div
+                        key={t.id}
+                        className="tonal-block flex flex-wrap items-center justify-between gap-3 p-4"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[13.5px] font-semibold text-ink tabular-nums">
+                              Laporan {t.ticket_number}
+                            </span>
+                            <StatusChip tone={st.tone}>{st.label}</StatusChip>
+                            {photoCount > 0 && (
+                              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary">
+                                <Camera className="h-3 w-3" />
+                                {photoCount} foto
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-1 text-[13px] font-medium text-ink">
+                            {CATEGORY_LABELS[t.category]} ({t.location})
+                          </div>
+                          <p className="mt-0.5 line-clamp-2 text-[12.5px] text-muted">
+                            {t.description}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-[11.5px] text-muted tabular-nums">
+                            <span>{formatDateOnly(t.created_at)}</span>
+                            {t.technician_name && (
+                              <span className="inline-flex items-center gap-1">
+                                <Wrench className="h-3 w-3" />
+                                {t.technician_name}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {onOpenTicket && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedUnitCode(null);
+                              onOpenTicket(t);
+                            }}
+                            className="btn-secondary inline-flex min-h-[36px] shrink-0 items-center gap-1.5 px-3 text-[12.5px]"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Detail</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </div>
-        </div>
-      )}
+        )}
+      </SideDrawer>
     </div>
   );
 }

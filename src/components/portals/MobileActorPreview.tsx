@@ -1,12 +1,13 @@
 'use client';
 
-import { Home, ShieldAlert, Smartphone, Wrench } from 'lucide-react';
+import { Eye, Home, ShieldAlert, Smartphone, Wrench } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useImpersonation } from '@/components/ImpersonationProvider';
 import { PortalShell, type NavMenuItem } from '@/components/PortalShell';
 import { DashboardSkeleton } from '@/components/PortalSkeleton';
 import { SafetyManagementPanel } from '@/components/shared/SafetyManagementPanel';
+import { TicketDetailDrawer } from '@/components/shared/TicketDetailDrawer';
 import { StatusChip } from '@/components/StatusChip';
 import { CATEGORY_LABELS, ROLE_LABELS } from '@/lib/constants';
 import { formatDateTime, formatIDR, getTicketStatusChip } from '@/lib/format';
@@ -30,6 +31,7 @@ export function MobileActorPreview({ profile }: MobileActorPreviewProps) {
   const [rapor, setRapor] = useState<RaporRumahResult | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [safetyReports, setSafetyReports] = useState<SafetyReportSafe[]>([]);
+  const [detailTicket, setDetailTicket] = useState<Ticket | null>(null);
 
   const target = impersonation?.target ?? null;
 
@@ -208,7 +210,17 @@ export function MobileActorPreview({ profile }: MobileActorPreviewProps) {
                         </div>
                         <p className="mt-0.5 text-[13px] text-muted">{t.description}</p>
                       </div>
-                      <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                      <div className="flex items-center gap-2">
+                        <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                        <button
+                          type="button"
+                          onClick={() => setDetailTicket(t)}
+                          className="btn-secondary inline-flex min-h-[36px] items-center gap-1.5 px-3 text-[12.5px]"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Detail</span>
+                        </button>
+                      </div>
                     </div>
                   );
                 })
@@ -244,7 +256,17 @@ export function MobileActorPreview({ profile }: MobileActorPreviewProps) {
                         Dilaporkan {formatDateTime(t.created_at)} · Biaya {formatIDR(t.total_cost)}
                       </div>
                     </div>
-                    <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                    <div className="flex items-center gap-2">
+                      <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                      <button
+                        type="button"
+                        onClick={() => setDetailTicket(t)}
+                        className="btn-secondary inline-flex min-h-[36px] items-center gap-1.5 px-3 text-[12.5px]"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Detail</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -258,6 +280,11 @@ export function MobileActorPreview({ profile }: MobileActorPreviewProps) {
           onRefresh={loadPreview}
         />
       )}
+
+      <TicketDetailDrawer
+        ticket={detailTicket}
+        onClose={() => setDetailTicket(null)}
+      />
     </PortalShell>
   );
 }

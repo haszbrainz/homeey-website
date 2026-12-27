@@ -19,6 +19,7 @@ import { PortalShell, type NavMenuItem } from '@/components/PortalShell';
 import { DashboardSkeleton } from '@/components/PortalSkeleton';
 import { AuditAndWaLogsPanel } from '@/components/shared/AuditAndWaLogsPanel';
 import { SafetyManagementPanel } from '@/components/shared/SafetyManagementPanel';
+import { TicketDetailDrawer } from '@/components/shared/TicketDetailDrawer';
 import {
   normalizeOccupancyState,
   UnitOccupancyPanel,
@@ -67,6 +68,12 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
   const [busyAccountId, setBusyAccountId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
+
+  const detailTicket = useMemo(
+    () => tickets.find((t) => t.id === detailTicketId) ?? null,
+    [tickets, detailTicketId]
+  );
 
   const loadAll = useCallback(async () => {
     const supabase = createClient();
@@ -628,6 +635,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
               canProvision
               accessToken={accessToken}
               onRefresh={loadAll}
+              onOpenTicket={(t) => setDetailTicketId(t.id)}
             />
           )}
 
@@ -648,6 +656,11 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
           )}
         </>
       )}
+
+      <TicketDetailDrawer
+        ticket={detailTicket}
+        onClose={() => setDetailTicketId(null)}
+      />
     </PortalShell>
   );
 }
