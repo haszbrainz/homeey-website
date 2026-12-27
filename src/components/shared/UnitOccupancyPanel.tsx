@@ -13,6 +13,7 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   ShieldCheck,
   UserCheck,
@@ -40,6 +41,34 @@ interface ProvisionedAccountInfo {
   username: string;
   email: string;
   initial_password: string;
+}
+
+interface GeneratedAccessCard {
+  unit_code: string;
+  username: string;
+  email: string;
+  temporary_password: string;
+  mode: 'initial' | 'vacate';
+}
+
+const PROTECTED_DEMO_USERNAMES = new Set(['arif', 'dewi']);
+const VACATE_REASON_OPTIONS = [
+  'Jual beli rumah',
+  'Ganti penyewa',
+  'Rumah dikosongkan',
+];
+
+function buildHandoverCopyMessage(
+  unitCode: string,
+  username: string,
+  tempPassword: string
+): string {
+  return (
+    `Halo Bapak/Ibu, berikut akses akun permanen rumah Blok ${unitCode} Taman Lestari di aplikasi Homeey.\n` +
+    `Kode akun: ${username}\n` +
+    `Sandi sementara: ${tempPassword}\n` +
+    `Silakan masuk melalui aplikasi Homeey lalu lengkapi data penghuni Anda.`
+  );
 }
 
 interface UnitOccupancyPanelProps {
@@ -95,6 +124,30 @@ export function UnitOccupancyPanel({
   const [batchPassword, setBatchPassword] = useState('homeey123');
   const [batchBusy, setBatchBusy] = useState(false);
   const [recentCreated, setRecentCreated] = useState<ProvisionedAccountInfo[]>([]);
+
+  const [customTempPassword, setCustomTempPassword] = useState('');
+  const [managingAccount, setManagingAccount] = useState(false);
+  const [generatedAccess, setGeneratedAccess] =
+    useState<GeneratedAccessCard | null>(null);
+  const [showVacateConfirm, setShowVacateConfirm] = useState(false);
+  const [vacateReason, setVacateReason] = useState(VACATE_REASON_OPTIONS[0]);
+  const [vacateCustomPassword, setVacateCustomPassword] = useState('');
+
+  const openUnitDrawer = (unitCode: string) => {
+    setSelectedUnitCode(unitCode);
+    setCustomTempPassword('');
+    setShowVacateConfirm(false);
+    setVacateReason(VACATE_REASON_OPTIONS[0]);
+    setVacateCustomPassword('');
+    setGeneratedAccess((prev) => (prev?.unit_code === unitCode ? prev : null));
+  };
+
+  const closeUnitDrawer = () => {
+    setSelectedUnitCode(null);
+    setShowVacateConfirm(false);
+    setCustomTempPassword('');
+    setVacateCustomPassword('');
+  };
 
   const counts = useMemo(() => {
     let kosong = 0;
@@ -284,6 +337,166 @@ export function UnitOccupancyPanel({
       setShowBatchForm(false);
     } finally {
       setBatchBusy(false);
+    }
+  };
+
+  const handleSetInitialPassword = async (unitCode: string) => {
+    const manual = customTempPassword.trim();
+    if (manual.length > 0 && manual.length < 6) {
+      notify('Kata sandi manual minimal 6 karakter.', 'warning');
+      return;
+    }
+
+    setManagingAccount(true);
+    try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
+
+      const res = await fetch('/api/house-accounts/manage', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'set_initial_password',
+          unit_code: unitCode,
+          custom_password: manual || undefined,
+        }),
+      });
+
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        unit_code?: string;
+        username?: string;
+        email?: string;
+        temporary_password?: string;
+      };
+
+      if (!res.ok || !body.ok || !body.username || !body.temporary_password) {
+        notify(body.error ?? 'Gagal mengatur sandi awal akun rumah.', 'danger');
+        return;
+      }
+
+      const accessCard: GeneratedAccessCard = {
+        unit_code: body.unit_code ?? unitCode,
+        username: body.username,
+        email: body.email ?? `${body.username}@homeey.app`,
+        temporary_password: body.temporary_password,
+        mode: 'initial',
+      };
+      setGeneratedAccess(accessCard);
+      setCustomTempPassword('');
+
+      const copyText = buildHandoverCopyMessage(
+        accessCard.unit_code,
+        accessCard.username,
+        accessCard.temporary_password
+      );
+      try {
+        await navigator.clipboard.writeText(copyText);
+        setCopiedKey(`access-${accessCard.unit_code}`);
+        notify(
+          `Sandi awal Blok ${accessCard.unit_code} dibuat dan info masuk otomatis disalin.`,
+          'ok'
+        );
+        setTimeout(() => {
+          setCopiedKey((curr) =>
+            curr === `access-${accessCard.unit_code}` ? null : curr
+          );
+        }, 2200);
+      } catch {
+        notify(
+          `Sandi awal Blok ${accessCard.unit_code} berhasil dibuat. Klik Salin info masuk.`,
+          'ok'
+        );
+      }
+    } finally {
+      setManagingAccount(false);
+    }
+  };
+
+  const handleVacateAndReset = async (unitCode: string) => {
+    const manual = vacateCustomPassword.trim();
+    if (manual.length > 0 && manual.length < 6) {
+      notify('Kata sandi baru minimal 6 karakter.', 'warning');
+      return;
+    }
+
+    setManagingAccount(true);
+    try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+      }
+
+      const res = await fetch('/api/house-accounts/manage', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'vacate_and_reset',
+          unit_code: unitCode,
+          reason: vacateReason.trim() || 'Jual beli rumah',
+          custom_password: manual || undefined,
+        }),
+      });
+
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        unit_code?: string;
+        username?: string;
+        email?: string;
+        temporary_password?: string;
+      };
+
+      if (!res.ok || !body.ok || !body.username || !body.temporary_password) {
+        notify(body.error ?? 'Gagal mengosongkan akun rumah.', 'danger');
+        return;
+      }
+
+      const accessCard: GeneratedAccessCard = {
+        unit_code: body.unit_code ?? unitCode,
+        username: body.username,
+        email: body.email ?? `${body.username}@homeey.app`,
+        temporary_password: body.temporary_password,
+        mode: 'vacate',
+      };
+      setGeneratedAccess(accessCard);
+      setShowVacateConfirm(false);
+      setVacateCustomPassword('');
+
+      await onRefresh();
+
+      const copyText = buildHandoverCopyMessage(
+        accessCard.unit_code,
+        accessCard.username,
+        accessCard.temporary_password
+      );
+      try {
+        await navigator.clipboard.writeText(copyText);
+        setCopiedKey(`access-${accessCard.unit_code}`);
+        notify(
+          `Blok ${accessCard.unit_code} dikosongkan, penghuni lama diarsipkan, dan info masuk baru disalin.`,
+          'ok'
+        );
+        setTimeout(() => {
+          setCopiedKey((curr) =>
+            curr === `access-${accessCard.unit_code}` ? null : curr
+          );
+        }, 2200);
+      } catch {
+        notify(
+          `Blok ${accessCard.unit_code} berhasil dikosongkan dengan sandi sementara baru.`,
+          'ok'
+        );
+      }
+    } finally {
+      setManagingAccount(false);
     }
   };
 
@@ -822,7 +1035,7 @@ export function UnitOccupancyPanel({
                         <div className="inline-flex items-center justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => setSelectedUnitCode(unit.unit_code)}
+                            onClick={() => openUnitDrawer(unit.unit_code)}
                             className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3.5 text-[12.5px]"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -854,7 +1067,7 @@ export function UnitOccupancyPanel({
       {/* Half-Screen Floating Detail Drawer (rendered via Portal over full screen) */}
       <SideDrawer
         open={Boolean(selectedUnit)}
-        onClose={() => setSelectedUnitCode(null)}
+        onClose={closeUnitDrawer}
         title={selectedUnit ? `Detail Rumah Blok ${selectedUnit.unit_code}` : ''}
         subtitle="Informasi akun rumah permanen, penghuni aktif, riwayat pergantian penghuni, dan laporan perawatannya."
         headerBadge={
@@ -871,28 +1084,50 @@ export function UnitOccupancyPanel({
             <div className="flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
-                onClick={() => setSelectedUnitCode(null)}
+                onClick={closeUnitDrawer}
                 className="btn-secondary min-w-[110px] px-5 text-[13.5px]"
               >
                 Tutup
               </button>
 
-              {selectedState === 'kosong' && selectedUnit.account_username && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCopyText(
-                      `drawer-${selectedUnit.unit_code}`,
-                      selectedUnit.account_username!,
-                      `Kode akun Blok ${selectedUnit.unit_code}`
-                    )
-                  }
-                  className="btn-primary inline-flex min-w-[160px] items-center justify-center gap-2 px-5 text-[13.5px]"
-                >
-                  <Copy className="h-4 w-4" />
-                  <span>Salin kode akun</span>
-                </button>
-              )}
+              {selectedState === 'kosong' &&
+                generatedAccess?.unit_code === selectedUnit.unit_code && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyText(
+                        `access-${generatedAccess.unit_code}`,
+                        buildHandoverCopyMessage(
+                          generatedAccess.unit_code,
+                          generatedAccess.username,
+                          generatedAccess.temporary_password
+                        ),
+                        `Info masuk Blok ${generatedAccess.unit_code}`
+                      )
+                    }
+                    className="btn-primary inline-flex min-w-[175px] items-center justify-center gap-2 px-5 text-[13.5px]"
+                  >
+                    <Copy className="h-4 w-4" />
+                    <span>Salin info masuk</span>
+                  </button>
+                )}
+
+              {selectedState === 'kosong' &&
+                generatedAccess?.unit_code !== selectedUnit.unit_code && (
+                  <button
+                    type="button"
+                    disabled={managingAccount}
+                    onClick={() => handleSetInitialPassword(selectedUnit.unit_code)}
+                    className="btn-primary inline-flex min-w-[205px] items-center justify-center gap-2 px-5 text-[13.5px]"
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    <span>
+                      {managingAccount
+                        ? 'Menyiapkan sandi...'
+                        : 'Atur sandi awal & salin akses'}
+                    </span>
+                  </button>
+                )}
 
               {selectedState === 'belum_ada_akun' && canProvision && (
                 <button
@@ -999,63 +1234,304 @@ export function UnitOccupancyPanel({
               </div>
             </section>
 
-            {/* Bagian 2: Penghuni Aktif */}
+            {/* Bagian 2: Penghuni Aktif & Akses Serah Terima Kunci */}
             <section className="space-y-3">
               <h3 className="text-[14.5px] font-bold text-ink">
-                Data Penghuni Aktif
+                {selectedState === 'kosong'
+                  ? 'Akses Masuk Penghuni Baru'
+                  : 'Data Penghuni Aktif'}
               </h3>
 
+              {/* Kartu Akses Sementara (muncul langsung setelah Atur sandi awal atau Kosongkan akun rumah) */}
+              {generatedAccess &&
+                generatedAccess.unit_code === selectedUnit.unit_code && (
+                  <div
+                    className="rounded-2xl p-4 sm:p-5"
+                    style={{
+                      backgroundColor: 'var(--ok-bg)',
+                      color: 'var(--ok-fg)',
+                    }}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[14px] font-bold">
+                          {generatedAccess.mode === 'vacate'
+                            ? 'Akun dikosongkan & sandi baru siap diserahkan'
+                            : 'Sandi sementara siap diserahkan ke penghuni'}
+                        </div>
+                        <p className="mt-0.5 text-[12.5px] opacity-90">
+                          Berikan kode akun dan sandi sementara di bawah saat serah terima kunci. Setelah masuk di Mobile, penghuni tinggal melengkapi data dirinya.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
+                      <div className="rounded-xl bg-surface px-3.5 py-2.5 text-ink">
+                        <div className="text-[11px] font-medium text-muted">
+                          Kode akun rumah
+                        </div>
+                        <div className="mt-0.5 font-mono text-[14px] font-bold text-primary">
+                          {generatedAccess.username}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-surface px-3.5 py-2.5 text-ink">
+                        <div className="text-[11px] font-medium text-muted">
+                          Sandi sementara
+                        </div>
+                        <div className="mt-0.5 font-mono text-[14px] font-bold text-ink">
+                          {generatedAccess.temporary_password}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyText(
+                            `access-${generatedAccess.unit_code}`,
+                            buildHandoverCopyMessage(
+                              generatedAccess.unit_code,
+                              generatedAccess.username,
+                              generatedAccess.temporary_password
+                            ),
+                            `Info masuk Blok ${generatedAccess.unit_code}`
+                          )
+                        }
+                        className="btn-primary inline-flex min-h-[38px] items-center gap-2 px-4 text-[13px]"
+                      >
+                        {copiedKey === `access-${generatedAccess.unit_code}` ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                        <span>Salin info masuk</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
               {selectedState === 'terisi' ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="tonal-block p-3.5">
-                    <div className="text-[11.5px] font-medium text-muted">
-                      Nama Lengkap
+                <div className="space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="tonal-block p-3.5">
+                      <div className="text-[11.5px] font-medium text-muted">
+                        Nama Lengkap
+                      </div>
+                      <div className="mt-1 text-[14px] font-semibold text-ink">
+                        {selectedUnit.occupant_name}
+                      </div>
                     </div>
-                    <div className="mt-1 text-[14px] font-semibold text-ink">
-                      {selectedUnit.occupant_name}
+                    <div className="tonal-block p-3.5">
+                      <div className="text-[11.5px] font-medium text-muted">
+                        Status Hunian
+                      </div>
+                      <div className="mt-1 text-[14px] font-semibold text-ink">
+                        {residentTypeLabel(selectedUnit.resident_type)}
+                      </div>
+                    </div>
+                    <div className="tonal-block p-3.5">
+                      <div className="text-[11.5px] font-medium text-muted">
+                        Nomor WhatsApp
+                      </div>
+                      <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
+                        {formatPhoneDisplay(selectedUnit.phone_wa)}
+                      </div>
+                    </div>
+                    <div className="tonal-block p-3.5">
+                      <div className="text-[11.5px] font-medium text-muted">
+                        Email Penghuni
+                      </div>
+                      <div className="mt-1 truncate text-[14px] font-semibold text-ink">
+                        {selectedUnit.resident_email || 'Belum diisi'}
+                      </div>
                     </div>
                   </div>
-                  <div className="tonal-block p-3.5">
-                    <div className="text-[11.5px] font-medium text-muted">
-                      Status Hunian
+
+                  {/* Aksi Pindah Tangan / Kosongkan Akun Rumah */}
+                  {PROTECTED_DEMO_USERNAMES.has(
+                    (selectedUnit.account_username ?? '').toLowerCase()
+                  ) ? (
+                    <div className="tonal-block p-4 text-[12.5px] text-muted">
+                      <strong className="font-semibold text-ink">
+                        Akun simulasi berjalan dipertahankan.
+                      </strong>{' '}
+                      Akun{' '}
+                      <span className="font-mono text-primary">
+                        {selectedUnit.account_username}
+                      </span>{' '}
+                      (Blok {selectedUnit.unit_code}) dijaga tetap aktif untuk demo. Gunakan unit lain seperti Blok A-01 atau A-02 setelah dihuni untuk menguji fitur kosongkan akun rumah.
                     </div>
-                    <div className="mt-1 text-[14px] font-semibold text-ink">
-                      {residentTypeLabel(selectedUnit.resident_type)}
+                  ) : !showVacateConfirm ? (
+                    <div className="tonal-block flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div className="max-w-sm">
+                        <div className="text-[13.5px] font-semibold text-ink">
+                          Pindah tangan atau jual beli rumah?
+                        </div>
+                        <p className="mt-0.5 text-[12.5px] text-muted">
+                          Arsipkan penghuni lama, kosongkan detail akun, dan buat sandi sementara baru untuk pemilik berikutnya.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowVacateConfirm(true)}
+                        className="btn-secondary inline-flex min-h-[40px] shrink-0 items-center gap-2 px-4 text-[13px]"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        <span>Reset / Kosongkan akun rumah</span>
+                      </button>
                     </div>
-                  </div>
-                  <div className="tonal-block p-3.5">
-                    <div className="text-[11.5px] font-medium text-muted">
-                      Nomor WhatsApp
+                  ) : (
+                    <div className="tonal-block space-y-4 p-4 sm:p-5">
+                      <div>
+                        <div className="text-[14px] font-bold text-ink">
+                          Konfirmasi kosongkan akun Blok {selectedUnit.unit_code}
+                        </div>
+                        <p className="mt-1 text-[12.5px] text-muted">
+                          Penghuni saat ini (
+                          <strong className="font-semibold text-ink">
+                            {selectedUnit.occupant_name}
+                          </strong>
+                          ) akan diarsipkan ke Riwayat Penghuni. Seluruh Rapor Rumah, foto perbaikan, dan masa garansi tetap tersimpan utuh.
+                        </p>
+                      </div>
+
+                      <div>
+                        <div className="mb-1.5 text-[12px] font-semibold text-ink">
+                          Alasan pengosongan
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {VACATE_REASON_OPTIONS.map((opt) => {
+                            const active = vacateReason === opt;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => setVacateReason(opt)}
+                                className="min-h-[34px] rounded-xl px-3 text-[12.5px] font-semibold transition-colors"
+                                style={
+                                  active
+                                    ? {
+                                        backgroundColor: 'var(--primary-soft)',
+                                        color: 'var(--primary)',
+                                      }
+                                    : {
+                                        backgroundColor: 'var(--surface)',
+                                        color: 'var(--muted)',
+                                      }
+                                }
+                              >
+                                {opt}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="vacate-custom-pass"
+                          className="mb-1.5 block text-[12px] font-semibold text-ink"
+                        >
+                          Sandi sementara baru (opsional)
+                        </label>
+                        <input
+                          id="vacate-custom-pass"
+                          type="text"
+                          value={vacateCustomPassword}
+                          onChange={(e) => setVacateCustomPassword(e.target.value)}
+                          placeholder={`Kosongkan untuk sandi otomatis, mis. Homeey-${selectedUnit.unit_code.replace('-', '')}-4821`}
+                          className="field-control w-full bg-surface px-3.5 text-[13px]"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2.5">
+                        <button
+                          type="button"
+                          disabled={managingAccount}
+                          onClick={() => {
+                            setShowVacateConfirm(false);
+                            setVacateCustomPassword('');
+                          }}
+                          className="btn-secondary min-h-[40px] px-4 text-[13px]"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          disabled={managingAccount}
+                          onClick={() =>
+                            handleVacateAndReset(selectedUnit.unit_code)
+                          }
+                          className="btn-sos inline-flex min-h-[40px] items-center gap-2 px-4 text-[13px]"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          <span>
+                            {managingAccount
+                              ? 'Memproses...'
+                              : 'Kosongkan & buat sandi baru'}
+                          </span>
+                        </button>
+                      </div>
                     </div>
-                    <div className="mt-1 text-[14px] font-semibold text-ink tabular-nums">
-                      {formatPhoneDisplay(selectedUnit.phone_wa)}
-                    </div>
-                  </div>
-                  <div className="tonal-block p-3.5">
-                    <div className="text-[11.5px] font-medium text-muted">
-                      Email Penghuni
-                    </div>
-                    <div className="mt-1 truncate text-[14px] font-semibold text-ink">
-                      {selectedUnit.resident_email || 'Belum diisi'}
-                    </div>
-                  </div>
+                  )}
                 </div>
               ) : selectedState === 'kosong' ? (
-                <div
-                  className="rounded-xl p-4 text-[13px]"
-                  style={{
-                    backgroundColor: 'var(--warn-bg)',
-                    color: 'var(--warn-fg)',
-                  }}
-                >
-                  <div className="font-bold">Detail penghuni masih kosong</div>
-                  <p className="mt-1 opacity-90">
-                    Akun permanen{' '}
-                    <span className="font-mono font-bold">
-                      {selectedUnit.account_username}
-                    </span>{' '}
-                    sudah aktif dan siap diberikan kepada penghuni baru untuk dilengkapi melalui aplikasi Mobile.
-                  </p>
+                <div className="space-y-3.5">
+                  <div
+                    className="rounded-xl p-4 text-[13px]"
+                    style={{
+                      backgroundColor: 'var(--warn-bg)',
+                      color: 'var(--warn-fg)',
+                    }}
+                  >
+                    <div className="font-bold">Detail penghuni masih kosong</div>
+                    <p className="mt-1 opacity-90">
+                      Akun permanen{' '}
+                      <span className="font-mono font-bold">
+                        {selectedUnit.account_username}
+                      </span>{' '}
+                      memakai sandi bawaan awal{' '}
+                      <span className="font-mono font-bold">homeey123</span> bila belum pernah diubah. Untuk serah terima kunci, atur sandi sementara baru di bawah agar lebih aman dan langsung bisa disalin.
+                    </p>
+                  </div>
+
+                  <div className="tonal-block space-y-3 p-4">
+                    <div>
+                      <label
+                        htmlFor="initial-custom-pass"
+                        className="mb-1.5 block text-[12px] font-semibold text-ink"
+                      >
+                        Sandi awal sementara (opsional, kosongkan untuk sandi acak)
+                      </label>
+                      <input
+                        id="initial-custom-pass"
+                        type="text"
+                        value={customTempPassword}
+                        onChange={(e) => setCustomTempPassword(e.target.value)}
+                        placeholder={`Otomatis mis. Homeey-${selectedUnit.unit_code.replace('-', '')}-4821`}
+                        className="field-control w-full bg-surface px-3.5 text-[13px]"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        disabled={managingAccount}
+                        onClick={() =>
+                          handleSetInitialPassword(selectedUnit.unit_code)
+                        }
+                        className="btn-primary inline-flex min-h-[40px] items-center gap-2 px-4 text-[13px]"
+                      >
+                        <KeyRound className="h-4 w-4" />
+                        <span>
+                          {managingAccount
+                            ? 'Menyiapkan sandi...'
+                            : 'Atur sandi awal & salin akses'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="tonal-block p-4 text-[13px] text-muted">
@@ -1080,7 +1556,7 @@ export function UnitOccupancyPanel({
                   Belum ada penghuni yang tercatat pada rumah ini.
                 </div>
               ) : (
-                <div className="tonal-block px-5 py-5">
+                <div className="pt-1">
                   <ol className="relative">
                     {selectedHistory.map((item, idx) => {
                       const isCurrent = item.ended_at === null;
@@ -1092,20 +1568,22 @@ export function UnitOccupancyPanel({
                       return (
                         <li
                           key={item.id}
-                          className={`relative pl-7 ${isLast ? 'pb-1' : 'pb-6'}`}
+                          className={`relative pl-8 ${isLast ? 'pb-2' : 'pb-7'}`}
                         >
-                          {!isLast && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute bottom-0 left-[5px] top-3 w-[1.5px]"
-                              style={{ backgroundColor: 'var(--surface-high)' }}
-                            />
-                          )}
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[5.5px] top-3 w-[1.5px]"
+                            style={{
+                              bottom: isLast ? '4px' : '-6px',
+                              backgroundColor: 'var(--button-stroke)',
+                              opacity: 0.75,
+                            }}
+                          />
 
                           {isCurrent ? (
                             <span
                               aria-hidden="true"
-                              className="absolute left-0 top-[5px] flex h-3 w-3 items-center justify-center"
+                              className="absolute left-0 top-[4px] flex h-3 w-3 items-center justify-center"
                             >
                               <span
                                 className="live-dot-ripple absolute inline-flex h-full w-full rounded-full"
@@ -1115,20 +1593,19 @@ export function UnitOccupancyPanel({
                                 className="live-dot-core relative inline-flex h-2.5 w-2.5 rounded-full"
                                 style={{
                                   backgroundColor: 'var(--live-dot)',
-                                  boxShadow: '0 0 8px var(--live-dot-halo)',
                                 }}
                               />
                             </span>
                           ) : (
                             <span
                               aria-hidden="true"
-                              className="absolute left-[1px] top-[6px] h-2.5 w-2.5 rounded-full"
+                              className="absolute left-[1px] top-[5px] h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: 'var(--button-stroke)' }}
                             />
                           )}
 
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[14px] font-bold text-ink">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-[14.5px] font-bold text-ink">
                               {item.occupant_name}
                             </span>
                             <StatusChip tone={isCurrent ? 'ok' : 'info'}>
@@ -1136,12 +1613,12 @@ export function UnitOccupancyPanel({
                             </StatusChip>
                           </div>
 
-                          <div className="mt-1 text-[12.5px] font-medium text-muted tabular-nums">
+                          <div className="mt-1.5 text-[13px] font-medium text-muted tabular-nums">
                             {residentTypeLabel(item.resident_type)} · {periodLabel}
                           </div>
 
                           {item.handover_note?.trim() && (
-                            <div className="mt-1 text-[13px] text-muted">
+                            <div className="mt-1 text-[13.5px] text-muted">
                               {item.handover_note}
                             </div>
                           )}

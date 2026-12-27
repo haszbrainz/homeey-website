@@ -95,6 +95,17 @@ function formatTimelineEntry(entry: TicketLog): {
   };
 }
 
+function getLogOrderWeight(entry: TicketLog): number {
+  const lower = entry.label.toLowerCase();
+  if (lower.includes('konfirmasi') || lower.includes('setuju')) return 50;
+  if (lower.includes('selesai')) return 40;
+  if (lower.includes('buka') || lower.includes('ulang')) return 35;
+  if (lower.includes('mulai') || lower.includes('kerjakan')) return 30;
+  if (lower.includes('tugas')) return 20;
+  if (lower.includes('triase') || lower.includes('cek')) return 10;
+  return entry.stage * 10;
+}
+
 function formatTimelineTime(iso: string): string {
   const formatted = formatDateTime(iso);
   return formatted === '-' ? '-' : `${formatted} WIB`;
@@ -142,7 +153,13 @@ export function TicketDetailDrawer({
       ]);
 
       if (cancelled) return;
-      setLogs((logsRes.data ?? []) as TicketLog[]);
+      const sortedLogs = [...((logsRes.data ?? []) as TicketLog[])].sort((a, b) => {
+        const ta = new Date(a.created_at).getTime();
+        const tb = new Date(b.created_at).getTime();
+        if (tb !== ta) return tb - ta;
+        return getLogOrderWeight(b) - getLogOrderWeight(a);
+      });
+      setLogs(sortedLogs);
       setMaterials((matRes.data ?? []) as TicketMaterial[]);
       setLoadingExtra(false);
     };
@@ -449,7 +466,7 @@ export function TicketDetailDrawer({
                 Belum ada catatan tahapan pada laporan ini.
               </div>
             ) : (
-              <div className="tonal-block px-5 py-5">
+              <div className="pt-1">
                 <ol className="relative">
                   {logs.map((entry, idx) => {
                     const isCurrent = idx === 0;
@@ -459,22 +476,24 @@ export function TicketDetailDrawer({
                     return (
                       <li
                         key={entry.id}
-                        className={`relative pl-7 ${isLast ? 'pb-1' : 'pb-6'}`}
+                        className={`relative pl-8 ${isLast ? 'pb-2' : 'pb-7'}`}
                       >
-                        {/* Garis vertikal penghubung antar tahap */}
-                        {!isLast && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute bottom-0 left-[5px] top-3 w-[1.5px]"
-                            style={{ backgroundColor: 'var(--surface-high)' }}
-                          />
-                        )}
+                        {/* Garis vertikal penghubung bersih seperti tracking status */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-[5.5px] top-3 w-[1.5px]"
+                          style={{
+                            bottom: isLast ? '4px' : '-6px',
+                            backgroundColor: 'var(--button-stroke)',
+                            opacity: 0.75,
+                          }}
+                        />
 
-                        {/* Titik indikator: hijau menyala & berkedip halus untuk status sekarang */}
+                        {/* Titik indikator: hijau terang menyala & kelap-kelip halus untuk status sekarang */}
                         {isCurrent ? (
                           <span
                             aria-hidden="true"
-                            className="absolute left-0 top-[5px] flex h-3 w-3 items-center justify-center"
+                            className="absolute left-0 top-[4px] flex h-3 w-3 items-center justify-center"
                           >
                             <span
                               className="live-dot-ripple absolute inline-flex h-full w-full rounded-full"
@@ -484,20 +503,19 @@ export function TicketDetailDrawer({
                               className="live-dot-core relative inline-flex h-2.5 w-2.5 rounded-full"
                               style={{
                                 backgroundColor: 'var(--live-dot)',
-                                boxShadow: '0 0 8px var(--live-dot-halo)',
                               }}
                             />
                           </span>
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="absolute left-[1px] top-[6px] h-2.5 w-2.5 rounded-full"
+                            className="absolute left-[1px] top-[5px] h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: 'var(--button-stroke)' }}
                           />
                         )}
 
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[14px] font-bold leading-snug text-ink">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[14.5px] font-bold leading-snug text-ink">
                             {formatted.title}
                           </span>
                           {isCurrent && (
@@ -505,11 +523,11 @@ export function TicketDetailDrawer({
                           )}
                         </div>
 
-                        <div className="mt-1 text-[12.5px] font-medium text-muted tabular-nums">
+                        <div className="mt-1.5 text-[13px] font-medium text-muted tabular-nums">
                           {formatTimelineTime(entry.created_at)}
                         </div>
 
-                        <div className="mt-1 text-[13px] text-muted">
+                        <div className="mt-1 text-[13.5px] text-muted">
                           {formatted.actorSentence}
                         </div>
                       </li>

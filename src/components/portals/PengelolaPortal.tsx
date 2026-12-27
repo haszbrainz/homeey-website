@@ -1083,6 +1083,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
               units={unitOccupancy}
               occupantHistory={occupantHistory}
               tickets={tickets}
+              accessToken={accessToken}
               onRefresh={loadAll}
               onOpenTicket={(t) => setDetailTicketId(t.id)}
             />

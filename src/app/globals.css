@@ -331,15 +331,15 @@
 
 @keyframes liveDotRipple {
   0% {
-    transform: scale(0.9);
-    opacity: 0.85;
+    transform: scale(0.95);
+    opacity: 0.9;
   }
-  70% {
-    transform: scale(2.3);
+  75% {
+    transform: scale(2.6);
     opacity: 0;
   }
   100% {
-    transform: scale(2.3);
+    transform: scale(2.6);
     opacity: 0;
   }
 }
@@ -349,19 +349,21 @@
   100% {
     opacity: 1;
     transform: scale(1);
+    box-shadow: 0 0 0 3px var(--live-dot-halo), 0 0 12px var(--live-dot);
   }
   50% {
-    opacity: 0.72;
-    transform: scale(0.92);
+    opacity: 0.55;
+    transform: scale(0.88);
+    box-shadow: 0 0 0 1px var(--live-dot-halo), 0 0 4px var(--live-dot-halo);
   }
 }
 
 .live-dot-ripple {
-  animation: liveDotRipple 1.7s cubic-bezier(0.2, 0, 0, 1) infinite;
+  animation: liveDotRipple 1.45s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 
 .live-dot-core {
-  animation: liveDotBreath 1.7s ease-in-out infinite;
+  animation: liveDotBreath 1.45s ease-in-out infinite;
 }
 
 @keyframes shimmer {

@@ -37,7 +37,8 @@ Portal Website multi-peran dan lapisan Server API untuk ekosistem **Homeey** (ka
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── admin/seed-demo/    # POST seeder & reset data contoh idempotent
+│   │   │   ├── admin/seed-demo/             # POST seeder & reset data contoh idempotent
+│   │   │   ├── house-accounts/manage/       # POST atur sandi awal & kosongkan akun rumah
 │   │   │   ├── master/
 │   │   │   │   ├── impersonate/             # POST mode pengawas teraudit
 │   │   │   │   ├── provision-house-accounts/# POST buat akun rumah permanen kosong
@@ -112,6 +113,7 @@ npm run build       # Verifikasi build produksi
 | Endpoint | Autentikasi | Fungsi |
 |---|---|---|
 | `POST /api/whatsapp/notify` | Bearer JWT / Cookie | Kirim notifikasi otomatis (`ticket_*`, `sos_alert`) & rekap Mobile (`house_recap`, `ticket_recap`), patuh terhadap `consent_wa`, dan catat ke `whatsapp_logs`. |
+| `POST /api/house-accounts/manage` | JWT `master` / `pengelola` | Mengatur sandi awal sementara untuk rumah kosong & mengosongkan akun rumah saat serah terima/jual beli (mengarsipkan penghuni lama + buat sandi baru). |
 | `POST /api/master/provision-house-accounts` | JWT `master` | Membuat akun rumah permanen kosong (`rumah_a01`, dst.) tanpa mengubah akun berjalan. |
 | `POST /api/master/toggle-account` | JWT `master` | Mengaktifkan atau menonaktifkan akun non-master dan menulis `audit_logs`. |
 | `POST /api/master/impersonate` | JWT `master` | Memulai sesi pratinjau peran lain secara teraudit. |
