@@ -3,7 +3,6 @@
 import {
   CheckCircle2,
   Circle,
-  Clock,
   ExternalLink,
   ImageOff,
   Maximize2,
@@ -41,6 +40,66 @@ const AREA_LABELS: Record<Ticket['area'], string> = {
   listrik: 'Kelistrikan',
 };
 
+function formatTimelineEntry(entry: TicketLog): {
+  title: string;
+  actorSentence: string;
+} {
+  const lower = entry.label.toLowerCase();
+  const actor = entry.actor_name?.trim() || 'Sistem';
+
+  if (lower.includes('konfirmasi') || lower.includes('setuju')) {
+    return {
+      title: 'Perbaikan disetujui penghuni',
+      actorSentence: `Disetujui oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('selesai')) {
+    return {
+      title: 'Perbaikan selesai dikerjakan',
+      actorSentence: `Diselesaikan oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('mulai') || lower.includes('kerjakan')) {
+    return {
+      title: 'Sedang diperbaiki teknisi',
+      actorSentence: `Dikerjakan oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('tugas')) {
+    return {
+      title: 'Teknisi ditugaskan',
+      actorSentence: `Ditugaskan oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('triase') || lower.includes('cek')) {
+    return {
+      title: 'Sedang dicek pengelola',
+      actorSentence: `Dicek oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('buka') || lower.includes('ulang')) {
+    return {
+      title: 'Perlu pengecekan ulang',
+      actorSentence: `Diminta oleh ${actor}.`,
+    };
+  }
+  if (lower.includes('diterima') || lower.includes('dibuat') || entry.stage === 0) {
+    return {
+      title: 'Laporan diterima',
+      actorSentence: `Dilaporkan oleh ${actor}.`,
+    };
+  }
+  return {
+    title: entry.label,
+    actorSentence: `Diperbarui oleh ${actor}.`,
+  };
+}
+
+function formatTimelineTime(iso: string): string {
+  const formatted = formatDateTime(iso);
+  return formatted === '-' ? '-' : `${formatted} WIB`;
+}
+
 export function TicketDetailDrawer({
   ticket,
   onClose,
@@ -73,7 +132,8 @@ export function TicketDetailDrawer({
           .from('ticket_logs')
           .select('*')
           .eq('ticket_id', ticket.id)
-          .order('created_at', { ascending: true }),
+          .order('created_at', { ascending: false })
+          .order('stage', { ascending: false }),
         supabase
           .from('ticket_materials')
           .select('*')
@@ -368,60 +428,94 @@ export function TicketDetailDrawer({
             ) : null}
           </section>
 
-          {/* Bagian 4: Linimasa Penanganan */}
+          {/* Bagian 4: Linimasa Penanganan (Terbaru / Status Sekarang di Paling Atas) */}
           <section className="space-y-3">
             <div>
               <h3 className="text-[14.5px] font-bold text-ink">
                 Linimasa Penanganan
               </h3>
               <p className="mt-0.5 text-[12.5px] text-muted">
-                Catatan perkembangan dari laporan masuk hingga selesai.
+                Status terkini berada paling atas untuk memudahkan pelacakan proses.
               </p>
             </div>
 
             {loadingExtra ? (
               <div className="space-y-2.5">
-                <div className="skeleton h-12 w-full" />
-                <div className="skeleton h-12 w-full" />
+                <div className="skeleton h-14 w-full" />
+                <div className="skeleton h-14 w-full" />
               </div>
             ) : logs.length === 0 ? (
               <div className="tonal-block px-4 py-5 text-center text-[13px] text-muted">
                 Belum ada catatan tahapan pada laporan ini.
               </div>
             ) : (
-              <div className="space-y-2">
-                {logs.map((entry, idx) => {
-                  const isLast = idx === logs.length - 1;
-                  return (
-                    <div
-                      key={entry.id}
-                      className="tonal-block flex items-start justify-between gap-3 px-4 py-3"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span
-                          className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: isLast
-                              ? 'var(--primary)'
-                              : 'var(--muted)',
-                          }}
-                        />
-                        <div>
-                          <div className="text-[13.5px] font-semibold text-ink">
-                            {entry.label}
-                          </div>
-                          <div className="mt-0.5 text-[12px] text-muted">
-                            Oleh {entry.actor_name}
-                          </div>
+              <div className="tonal-block px-5 py-5">
+                <ol className="relative">
+                  {logs.map((entry, idx) => {
+                    const isCurrent = idx === 0;
+                    const isLast = idx === logs.length - 1;
+                    const formatted = formatTimelineEntry(entry);
+
+                    return (
+                      <li
+                        key={entry.id}
+                        className={`relative pl-7 ${isLast ? 'pb-1' : 'pb-6'}`}
+                      >
+                        {/* Garis vertikal penghubung antar tahap */}
+                        {!isLast && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 left-[5px] top-3 w-[1.5px]"
+                            style={{ backgroundColor: 'var(--surface-high)' }}
+                          />
+                        )}
+
+                        {/* Titik indikator: hijau menyala & berkedip halus untuk status sekarang */}
+                        {isCurrent ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-[5px] flex h-3 w-3 items-center justify-center"
+                          >
+                            <span
+                              className="live-dot-ripple absolute inline-flex h-full w-full rounded-full"
+                              style={{ backgroundColor: 'var(--live-dot-halo)' }}
+                            />
+                            <span
+                              className="live-dot-core relative inline-flex h-2.5 w-2.5 rounded-full"
+                              style={{
+                                backgroundColor: 'var(--live-dot)',
+                                boxShadow: '0 0 8px var(--live-dot-halo)',
+                              }}
+                            />
+                          </span>
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-[1px] top-[6px] h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: 'var(--button-stroke)' }}
+                          />
+                        )}
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[14px] font-bold leading-snug text-ink">
+                            {formatted.title}
+                          </span>
+                          {isCurrent && (
+                            <StatusChip tone={status.tone}>{status.label}</StatusChip>
+                          )}
                         </div>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-muted tabular-nums">
-                        <Clock className="h-3 w-3" />
-                        {formatDateTime(entry.created_at)}
-                      </span>
-                    </div>
-                  );
-                })}
+
+                        <div className="mt-1 text-[12.5px] font-medium text-muted tabular-nums">
+                          {formatTimelineTime(entry.created_at)}
+                        </div>
+
+                        <div className="mt-1 text-[13px] text-muted">
+                          {formatted.actorSentence}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
             )}
           </section>

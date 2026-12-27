@@ -40,6 +40,10 @@
   --danger-bg: #fee2e2;
   --danger-fg: #b91c1c;
 
+  /* Live timeline green indicator */
+  --live-dot: #16a34a;
+  --live-dot-halo: rgba(22, 163, 74, 0.34);
+
   /* Heatmap 5 tonal levels (zero cell stroke) */
   --heat-0: #f1f5f4;
   --heat-1: #ccebe6;
@@ -78,6 +82,9 @@
   --info-fg: #93c5fd;
   --danger-bg: #3b1515;
   --danger-fg: #fca5a5;
+
+  --live-dot: #22c55e;
+  --live-dot-halo: rgba(34, 197, 94, 0.42);
 
   --heat-0: #1e2a27;
   --heat-1: #16403b;
@@ -322,6 +329,41 @@
   animation: drawerPanelIn 240ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+@keyframes liveDotRipple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+@keyframes liveDotBreath {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+}
+
+.live-dot-ripple {
+  animation: liveDotRipple 1.7s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+.live-dot-core {
+  animation: liveDotBreath 1.7s ease-in-out infinite;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -351,6 +393,8 @@
   .animate-enter,
   .drawer-backdrop,
   .drawer-panel,
+  .live-dot-ripple,
+  .live-dot-core,
   .skeleton {
     animation: none;
   }

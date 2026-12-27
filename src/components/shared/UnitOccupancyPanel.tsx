@@ -1080,64 +1080,92 @@ export function UnitOccupancyPanel({
                   Belum ada penghuni yang tercatat pada rumah ini.
                 </div>
               ) : (
-                <div className="space-y-2.5">
-                  {selectedHistory.map((item) => {
-                    const isCurrent = item.ended_at === null;
-                    const periodLabel = isCurrent
-                      ? `Sejak ${formatDateOnly(item.started_at)}`
-                      : `${formatDateOnly(item.started_at)} sampai ${formatDateOnly(item.ended_at)}`;
+                <div className="tonal-block px-5 py-5">
+                  <ol className="relative">
+                    {selectedHistory.map((item, idx) => {
+                      const isCurrent = item.ended_at === null;
+                      const isLast = idx === selectedHistory.length - 1;
+                      const periodLabel = isCurrent
+                        ? `Sejak ${formatDateOnly(item.started_at)}`
+                        : `${formatDateOnly(item.started_at)} sampai ${formatDateOnly(item.ended_at)}`;
 
-                    return (
-                      <div key={item.id} className="tonal-block p-4">
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-start gap-3">
+                      return (
+                        <li
+                          key={item.id}
+                          className={`relative pl-7 ${isLast ? 'pb-1' : 'pb-6'}`}
+                        >
+                          {!isLast && (
                             <span
-                              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                              style={{
-                                backgroundColor: isCurrent
-                                  ? 'var(--primary)'
-                                  : 'var(--muted)',
-                              }}
+                              aria-hidden="true"
+                              className="absolute bottom-0 left-[5px] top-3 w-[1.5px]"
+                              style={{ backgroundColor: 'var(--surface-high)' }}
                             />
-                            <div>
-                              <div className="text-[14px] font-semibold text-ink">
-                                {item.occupant_name}
-                              </div>
-                              <div className="mt-0.5 text-[12.5px] text-muted tabular-nums">
-                                {residentTypeLabel(item.resident_type)} · {periodLabel}
-                              </div>
+                          )}
+
+                          {isCurrent ? (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-[5px] flex h-3 w-3 items-center justify-center"
+                            >
+                              <span
+                                className="live-dot-ripple absolute inline-flex h-full w-full rounded-full"
+                                style={{ backgroundColor: 'var(--live-dot-halo)' }}
+                              />
+                              <span
+                                className="live-dot-core relative inline-flex h-2.5 w-2.5 rounded-full"
+                                style={{
+                                  backgroundColor: 'var(--live-dot)',
+                                  boxShadow: '0 0 8px var(--live-dot-halo)',
+                                }}
+                              />
+                            </span>
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-[1px] top-[6px] h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: 'var(--button-stroke)' }}
+                            />
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[14px] font-bold text-ink">
+                              {item.occupant_name}
+                            </span>
+                            <StatusChip tone={isCurrent ? 'ok' : 'info'}>
+                              {isCurrent ? 'Aktif' : 'Sebelumnya'}
+                            </StatusChip>
+                          </div>
+
+                          <div className="mt-1 text-[12.5px] font-medium text-muted tabular-nums">
+                            {residentTypeLabel(item.resident_type)} · {periodLabel}
+                          </div>
+
+                          {item.handover_note?.trim() && (
+                            <div className="mt-1 text-[13px] text-muted">
+                              {item.handover_note}
                             </div>
-                          </div>
-                          <StatusChip tone={isCurrent ? 'ok' : 'info'}>
-                            {isCurrent ? 'Aktif' : 'Sebelumnya'}
-                          </StatusChip>
-                        </div>
+                          )}
 
-                        {item.handover_note?.trim() && (
-                          <div className="mt-2 pl-5 text-[12.5px] text-ink/85">
-                            {item.handover_note}
-                          </div>
-                        )}
-
-                        {(item.contact_phone || item.contact_email) && (
-                          <div className="mt-2 flex flex-wrap items-center gap-4 pl-5 text-[12px] text-muted tabular-nums">
-                            {item.contact_phone && (
-                              <span className="inline-flex items-center gap-1.5">
-                                <Phone className="h-3.5 w-3.5" />
-                                {formatPhoneDisplay(item.contact_phone)}
-                              </span>
-                            )}
-                            {item.contact_email && (
-                              <span className="inline-flex items-center gap-1.5">
-                                <Mail className="h-3.5 w-3.5" />
-                                {item.contact_email}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                          {(item.contact_phone || item.contact_email) && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-4 text-[12px] text-muted tabular-nums">
+                              {item.contact_phone && (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Phone className="h-3.5 w-3.5" />
+                                  {formatPhoneDisplay(item.contact_phone)}
+                                </span>
+                              )}
+                              {item.contact_email && (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Mail className="h-3.5 w-3.5" />
+                                  {item.contact_email}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               )}
             </section>
