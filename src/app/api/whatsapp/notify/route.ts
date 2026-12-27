@@ -120,6 +120,10 @@ export async function POST(request: NextRequest) {
 
       let naturalRecap = '';
 
+      const safeResidentName =
+        freshProfile.full_name.trim() ||
+        (freshProfile.unit_code ? `Penghuni Blok ${freshProfile.unit_code}` : 'Bapak/Ibu');
+
       if (event === 'house_recap' && freshProfile.unit_code) {
         const [{ data: unitRow }, { data: unitTickets }] = await Promise.all([
           admin
@@ -137,7 +141,7 @@ export async function POST(request: NextRequest) {
         ]);
 
         naturalRecap = buildHouseRecapMessage({
-          residentName: freshProfile.full_name,
+          residentName: safeResidentName,
           estateName,
           unitCode: freshProfile.unit_code,
           warrantyEndDate: unitRow?.warranty_end_date,
@@ -152,7 +156,7 @@ export async function POST(request: NextRequest) {
 
         if (ticketRow) {
           naturalRecap = buildTicketRecapMessage({
-            residentName: freshProfile.full_name,
+            residentName: safeResidentName,
             estateName,
             ticket: ticketRow as Ticket,
           });
@@ -162,7 +166,7 @@ export async function POST(request: NextRequest) {
       if (!naturalRecap) {
         naturalRecap = humanizeFallbackRecap(
           message ?? 'Informasi terbaru rumah Anda sudah tersedia di aplikasi Homeey.',
-          freshProfile.full_name
+          safeResidentName
         );
       }
 
@@ -246,7 +250,8 @@ export async function POST(request: NextRequest) {
       const estateName = estate?.name ?? 'Taman Lestari';
       const reporter = reporterData as Profile | null;
       const technician = techData as Profile | null;
-      const residentName = reporter?.full_name ?? `Penghuni Blok ${ticket.unit_code}`;
+      const residentName =
+        reporter?.full_name?.trim() || `Penghuni Blok ${ticket.unit_code}`;
       const techName = ticket.technician_name || technician?.full_name || 'teknisi kami';
 
       const buildResidentPlan = (msg: string) => {
@@ -281,7 +286,7 @@ export async function POST(request: NextRequest) {
               message: buildStaffTicketMessage({
                 event: 'ticket_created',
                 recipientRole: 'pengelola',
-                residentName: reporter?.full_name,
+                residentName: reporter?.full_name?.trim() || undefined,
                 ticket,
               }),
             });

@@ -11,7 +11,11 @@ interface DemoUserSeed {
   full_name: string;
   role: UserRole;
   unit_code: string | null;
-  phone_wa: string;
+  phone_wa: string | null;
+  resident_email?: string | null;
+  resident_type?: 'pemilik' | 'penyewa';
+  is_resident_profile_complete?: boolean;
+  moved_in_at?: string | null;
 }
 
 const DEMO_USERS: DemoUserSeed[] = [
@@ -50,6 +54,10 @@ const DEMO_USERS: DemoUserSeed[] = [
     role: 'penghuni',
     unit_code: 'B-12',
     phone_wa: '6281200000012',
+    resident_email: 'arif.pratama@example.com',
+    resident_type: 'pemilik',
+    is_resident_profile_complete: true,
+    moved_in_at: '2025-11-20T09:00:00.000Z',
   },
   {
     username: 'dewi',
@@ -59,6 +67,37 @@ const DEMO_USERS: DemoUserSeed[] = [
     role: 'penghuni',
     unit_code: 'A-03',
     phone_wa: '6281200000013',
+    resident_email: 'dewi.lestari@example.com',
+    resident_type: 'pemilik',
+    is_resident_profile_complete: true,
+    moved_in_at: '2025-11-22T09:00:00.000Z',
+  },
+  // 2 akun rumah permanen kosong untuk simulasi onboarding penghuni baru
+  {
+    username: 'rumah_a01',
+    email: 'rumah_a01@homeey.app',
+    password: 'homeey123',
+    full_name: '',
+    role: 'penghuni',
+    unit_code: 'A-01',
+    phone_wa: null,
+    resident_email: null,
+    resident_type: 'pemilik',
+    is_resident_profile_complete: false,
+    moved_in_at: null,
+  },
+  {
+    username: 'rumah_a02',
+    email: 'rumah_a02@homeey.app',
+    password: 'homeey123',
+    full_name: '',
+    role: 'penghuni',
+    unit_code: 'A-02',
+    phone_wa: null,
+    resident_email: null,
+    resident_type: 'pemilik',
+    is_resident_profile_complete: false,
+    moved_in_at: null,
   },
   {
     username: 'budi',
@@ -228,6 +267,13 @@ export async function POST(request: NextRequest) {
           role: demo.role,
           unit_code: demo.unit_code,
           phone_wa: demo.phone_wa,
+          resident_email: demo.resident_email ?? null,
+          resident_type: demo.resident_type ?? 'pemilik',
+          is_resident_profile_complete:
+            demo.role === 'penghuni'
+              ? Boolean(demo.is_resident_profile_complete)
+              : false,
+          moved_in_at: demo.moved_in_at ?? null,
           is_active: true,
           consent_sensor: false,
           consent_developer_tech: true,
@@ -256,7 +302,36 @@ export async function POST(request: NextRequest) {
     await admin.from('maintenance_checklists').delete().eq('estate_id', estateId);
     await admin.from('whatsapp_logs').delete().eq('estate_id', estateId);
     await admin.from('audit_logs').delete().eq('estate_id', estateId);
+    await admin.from('unit_occupant_history').delete().eq('estate_id', estateId);
     await admin.from('login_attempts').delete().neq('identifier', '__never__');
+
+    // Seed riwayat penghuni awal untuk rumah berjalan (B-12 & A-03)
+    await admin.from('unit_occupant_history').insert([
+      {
+        estate_id: estateId,
+        profile_id: arifId,
+        unit_code: 'B-12',
+        occupant_name: 'Arif Pratama',
+        resident_type: 'pemilik',
+        contact_email: 'arif.pratama@example.com',
+        contact_phone: '6281200000012',
+        started_at: '2025-11-20T09:00:00.000Z',
+        ended_at: null,
+        handover_note: 'Penghuni awal',
+      },
+      {
+        estate_id: estateId,
+        profile_id: dewiId,
+        unit_code: 'A-03',
+        occupant_name: 'Dewi Lestari',
+        resident_type: 'pemilik',
+        contact_email: 'dewi.lestari@example.com',
+        contact_phone: '6281200000013',
+        started_at: '2025-11-22T09:00:00.000Z',
+        ended_at: null,
+        handover_note: 'Penghuni awal',
+      },
+    ]);
 
     // 4. Seed 9 tiket awal (dengan perbaikan Bug #1 & #3: #2790 -> kebocoran_air, #2735 -> gangguan_listrik, #2701 & #2811 -> area atap)
     interface TicketSeedSpec {

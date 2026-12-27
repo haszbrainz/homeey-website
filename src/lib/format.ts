@@ -35,6 +35,17 @@ export function formatShortDate(iso: string | null | undefined): string {
   }).format(date);
 }
 
+export function formatDateOnly(iso: string | null | undefined): string {
+  if (!iso) return '-';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '-';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
+
 export function formatRelativeTime(iso: string | null | undefined): string {
   if (!iso) return '-';
   const diffMs = Date.now() - new Date(iso).getTime();

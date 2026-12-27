@@ -76,10 +76,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const displayName =
+      target.full_name.trim() ||
+      (target.unit_code ? `Akun Blok ${target.unit_code}` : target.username);
+
     await admin.from('audit_logs').insert({
       estate_id: target.estate_id,
       actor_id: caller.profile.id,
-      actor_label: `${caller.profile.full_name} (master, sebagai ${target.full_name})`,
+      actor_label: `${caller.profile.full_name} (master, sebagai ${displayName})`,
       action: `Master membuka area sebagai ${target.username} (${target.role})`,
       metadata: {
         impersonated_by: caller.profile.id,
@@ -97,7 +101,7 @@ export async function POST(request: NextRequest) {
         id: target.id,
         estate_id: target.estate_id,
         username: target.username,
-        full_name: target.full_name,
+        full_name: displayName,
         role: target.role,
         unit_code: target.unit_code,
       },

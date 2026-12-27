@@ -57,12 +57,52 @@ export interface Profile {
   role: UserRole;
   unit_code: string | null;
   phone_wa: string | null;
+  resident_email?: string | null;
+  resident_type?: 'pemilik' | 'penyewa' | string | null;
+  is_resident_profile_complete?: boolean;
+  moved_in_at?: string | null;
   is_active: boolean;
   consent_sensor: boolean;
   consent_developer_tech: boolean;
   consent_wa: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export type OccupancyState = 'terisi' | 'kosong' | 'belum_ada_akun';
+
+export interface UnitOccupancyRow {
+  unit_id: string;
+  estate_id: string;
+  unit_code: string;
+  block: string;
+  unit_number: number;
+  handover_date: string;
+  warranty_end_date: string;
+  profile_id: string | null;
+  account_username: string | null;
+  occupant_name: string | null;
+  resident_type: 'pemilik' | 'penyewa' | string | null;
+  resident_email: string | null;
+  phone_wa: string | null;
+  is_resident_profile_complete: boolean;
+  moved_in_at: string | null;
+  occupancy_state: OccupancyState | string;
+}
+
+export interface UnitOccupantHistory {
+  id: string;
+  estate_id: string;
+  profile_id: string | null;
+  unit_code: string;
+  occupant_name: string;
+  resident_type: 'pemilik' | 'penyewa' | string;
+  contact_email: string | null;
+  contact_phone: string | null;
+  started_at: string;
+  ended_at: string | null;
+  handover_note: string;
+  created_at: string;
 }
 
 export interface TicketLog {

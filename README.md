@@ -9,9 +9,9 @@ Portal Website multi-peran dan lapisan Server API untuk ekosistem **Homeey** (ka
 | Peran / Modul | Rute | Kemampuan Utama |
 |---|---|---|
 | **Autentikasi & RBAC** | `/login`, `/akses-ditolak` | Login username/email, proteksi *brute-force lockout* di server (`check_or_record_login`), isolasi platform Web vs Mobile, mode **Terang** & **Gelap**. |
-| **Pengelola Kawasan** | `/pengelola` | KPI operasional real-time, ketepatan respons 24 jam, grafik tren 14 hari, sebaran laporan 48 rumah (`A-01` s.d. `D-12`), pengecekan & penugasan teknisi (+ kabar WhatsApp otomatis), tanggap darurat real-time, ekspor CSV, dan riwayat WA. |
+| **Pengelola Kawasan** | `/pengelola` | KPI operasional real-time, ketepatan respons 24 jam, grafik tren 14 hari, sebaran laporan 48 rumah (`A-01` s.d. `D-12`), pemantauan **Hunian & Rumah Kosong** beserta riwayat penghuni, pengecekan & penugasan teknisi (+ kabar WhatsApp otomatis), tanggap darurat real-time, ekspor CSV, dan riwayat WA. |
 | **Pengembang (*Zero-PII*)** | `/developer` | Analitik mutu pasca-serah-terima **tanpa identitas warga** (membaca 3 SQL View agregat saja): 40 rumah serah-terima, sebaran 6 jenis keluhan, biaya perawatan per rumah, saran spesifikasi otomatis, dan ringkasan keamanan kawasan. |
-| **Admin Utama** | `/master`, `/impersonate` | Kelola status aktif/nonaktif akun lintas Web & Mobile, pratinjau tampilan peran lain secara teraudit (*impersonation*), pantau darurat (anonimitas pelapor tetap terjaga), riwayat aktivitas & WA (+ ekspor CSV), dan pemulihan data contoh. |
+| **Admin Utama** | `/master`, `/impersonate` | Kelola status aktif/nonaktif akun lintas Web & Mobile, buat akun rumah permanen (satuan atau massal) & pantau rumah kosong, pratinjau tampilan peran lain secara teraudit (*impersonation*), pantau darurat (anonimitas pelapor tetap terjaga), riwayat aktivitas & WA (+ ekspor CSV), dan pemulihan data contoh. |
 | **Server API Routes** | `/api/*` | WhatsApp multi-provider adapter (`fonnte`, `meta_cloud`, `waha`, `mock`), aksi admin terotorisasi, dan seeder demo idempotent — seluruhnya dilengkapi CORS untuk klien Flutter Mobile. |
 
 ---
@@ -39,8 +39,9 @@ Portal Website multi-peran dan lapisan Server API untuk ekosistem **Homeey** (ka
 │   │   ├── api/
 │   │   │   ├── admin/seed-demo/    # POST seeder & reset data contoh idempotent
 │   │   │   ├── master/
-│   │   │   │   ├── impersonate/    # POST mode pengawas teraudit
-│   │   │   │   └── toggle-account/ # POST aktif/nonaktifkan akun
+│   │   │   │   ├── impersonate/             # POST mode pengawas teraudit
+│   │   │   │   ├── provision-house-accounts/# POST buat akun rumah permanen kosong
+│   │   │   │   └── toggle-account/          # POST aktif/nonaktifkan akun
 │   │   │   └── whatsapp/notify/    # POST adapter WhatsApp + rekap Mobile
 │   │   ├── akses-ditolak/
 │   │   ├── developer/
@@ -111,9 +112,10 @@ npm run build       # Verifikasi build produksi
 | Endpoint | Autentikasi | Fungsi |
 |---|---|---|
 | `POST /api/whatsapp/notify` | Bearer JWT / Cookie | Kirim notifikasi otomatis (`ticket_*`, `sos_alert`) & rekap Mobile (`house_recap`, `ticket_recap`), patuh terhadap `consent_wa`, dan catat ke `whatsapp_logs`. |
+| `POST /api/master/provision-house-accounts` | JWT `master` | Membuat akun rumah permanen kosong (`rumah_a01`, dst.) tanpa mengubah akun berjalan. |
 | `POST /api/master/toggle-account` | JWT `master` | Mengaktifkan atau menonaktifkan akun non-master dan menulis `audit_logs`. |
 | `POST /api/master/impersonate` | JWT `master` | Memulai sesi pratinjau peran lain secara teraudit. |
-| `POST /api/admin/seed-demo` | `x-seed-secret` atau JWT `master` | Menyinkronkan 8 akun contoh, 9 laporan awal, dan 2 laporan keamanan secara idempotent. |
+| `POST /api/admin/seed-demo` | `x-seed-secret` atau JWT `master` | Menyinkronkan 10 akun contoh (termasuk 2 akun rumah kosong), 9 laporan awal, dan 2 laporan keamanan secara idempotent. |
 
 ---
 

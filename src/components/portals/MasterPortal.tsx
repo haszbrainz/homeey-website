@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   Eye,
   FileText,
+  Home,
   Power,
   RefreshCw,
   RotateCcw,
@@ -18,6 +19,10 @@ import { PortalShell, type NavMenuItem } from '@/components/PortalShell';
 import { DashboardSkeleton } from '@/components/PortalSkeleton';
 import { AuditAndWaLogsPanel } from '@/components/shared/AuditAndWaLogsPanel';
 import { SafetyManagementPanel } from '@/components/shared/SafetyManagementPanel';
+import {
+  normalizeOccupancyState,
+  UnitOccupancyPanel,
+} from '@/components/shared/UnitOccupancyPanel';
 import { StatusChip } from '@/components/StatusChip';
 import { useToast } from '@/components/ToastProvider';
 import {
@@ -32,6 +37,8 @@ import type {
   Profile,
   SafetyReportSafe,
   Ticket,
+  UnitOccupantHistory,
+  UnitOccupancyRow,
   WhatsappLog,
 } from '@/lib/types';
 
@@ -40,7 +47,7 @@ interface MasterPortalProps {
   accessToken: string | null;
 }
 
-type MasterTab = 'akun' | 'keselamatan' | 'log';
+type MasterTab = 'akun' | 'hunian' | 'keselamatan' | 'log';
 
 export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
   const router = useRouter();
@@ -52,6 +59,8 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
   const [accounts, setAccounts] = useState<Profile[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [safetyReports, setSafetyReports] = useState<SafetyReportSafe[]>([]);
+  const [unitOccupancy, setUnitOccupancy] = useState<UnitOccupancyRow[]>([]);
+  const [occupantHistory, setOccupantHistory] = useState<UnitOccupantHistory[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [waLogs, setWaLogs] = useState<WhatsappLog[]>([]);
 
@@ -61,28 +70,39 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
 
   const loadAll = useCallback(async () => {
     const supabase = createClient();
-    const [accRes, ticketsRes, safetyRes, auditRes, waRes] = await Promise.all([
-      supabase.from('profiles').select('*').order('role', { ascending: true }),
-      supabase.from('tickets').select('*').order('created_at', { ascending: false }),
-      supabase
-        .from('v_safety_reports_safe')
-        .select('*')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('audit_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(120),
-      supabase
-        .from('whatsapp_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(120),
-    ]);
+    const [accRes, ticketsRes, safetyRes, occupancyRes, historyRes, auditRes, waRes] =
+      await Promise.all([
+        supabase.from('profiles').select('*').order('role', { ascending: true }),
+        supabase.from('tickets').select('*').order('created_at', { ascending: false }),
+        supabase
+          .from('v_safety_reports_safe')
+          .select('*')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('v_unit_occupancy_status')
+          .select('*')
+          .order('unit_code', { ascending: true }),
+        supabase
+          .from('unit_occupant_history')
+          .select('*')
+          .order('started_at', { ascending: false }),
+        supabase
+          .from('audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(120),
+        supabase
+          .from('whatsapp_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(120),
+      ]);
 
     if (accRes.data) setAccounts(accRes.data as Profile[]);
     if (ticketsRes.data) setTickets(ticketsRes.data as Ticket[]);
     if (safetyRes.data) setSafetyReports(safetyRes.data as SafetyReportSafe[]);
+    if (occupancyRes.data) setUnitOccupancy(occupancyRes.data as UnitOccupancyRow[]);
+    if (historyRes.data) setOccupantHistory(historyRes.data as UnitOccupantHistory[]);
     if (auditRes.data) setAuditLogs(auditRes.data as AuditLog[]);
     if (waRes.data) setWaLogs(waRes.data as WhatsappLog[]);
     setLoading(false);
@@ -110,6 +130,20 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
           loadAll();
         }
       )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => {
+          loadAll();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'unit_occupant_history' },
+        () => {
+          loadAll();
+        }
+      )
       .subscribe();
 
     return () => {
@@ -127,6 +161,9 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
     const activeObs = safetyReports.filter(
       (s) => s.kind === 'observation' && s.stage < 3
     ).length;
+    const vacantHouses = unitOccupancy.filter(
+      (u) => normalizeOccupancyState(u) === 'kosong'
+    ).length;
 
     return {
       nonMaster,
@@ -135,8 +172,9 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
       openTickets,
       activeSos,
       activeObs,
+      vacantHouses,
     };
-  }, [accounts, tickets, safetyReports]);
+  }, [accounts, tickets, safetyReports, unitOccupancy]);
 
   const buildAuthHeaders = (): Record<string, string> => {
     const headers: Record<string, string> = {
@@ -170,8 +208,11 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
         return;
       }
 
+      const displayLabel =
+        target.full_name.trim() ||
+        (target.unit_code ? `Akun Blok ${target.unit_code}` : target.username);
       notify(
-        `Akun ${target.full_name} sekarang ${!target.is_active ? 'Aktif' : 'Nonaktif'}.`,
+        `${displayLabel} sekarang ${!target.is_active ? 'Aktif' : 'Nonaktif'}.`,
         'ok'
       );
       await loadAll();
@@ -262,6 +303,12 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
   const navItems: NavMenuItem[] = [
     { id: 'akun', label: 'Akun pengguna', icon: Users },
     {
+      id: 'hunian',
+      label: 'Hunian & Rumah',
+      icon: Home,
+      badge: stats.vacantHouses,
+    },
+    {
       id: 'keselamatan',
       label: 'Darurat & warga',
       icon: ShieldAlert,
@@ -273,6 +320,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
 
   const pageTitles: Record<MasterTab, string> = {
     akun: 'Kelola Akun Pengguna',
+    hunian: 'Hunian & Rumah Kosong',
     keselamatan: 'Darurat & Laporan Warga',
     log: 'Riwayat & Pesan WhatsApp',
   };
@@ -329,7 +377,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                   ) : (
                     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3.5 py-1.5 text-[#111827]">
                       <span className="text-[12.5px] font-semibold">
-                        Pulihkan 8 akun &amp; 9 laporan?
+                        Pulihkan akun &amp; laporan contoh?
                       </span>
                       <button
                         type="button"
@@ -475,6 +523,12 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                         stats.nonMaster.map((acc) => {
                           const isBusy = busyAccountId === acc.id;
                           const platform = ROLE_PLATFORM[acc.role];
+                          const isVacantHouse =
+                            acc.role === 'penghuni' &&
+                            (!acc.is_resident_profile_complete ||
+                              !acc.full_name.trim());
+                          const residentTypeText =
+                            acc.resident_type === 'penyewa' ? 'Penyewa' : 'Pemilik';
 
                           return (
                             <tr
@@ -482,13 +536,22 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                               className="transition-colors hover:bg-surface-subtle"
                             >
                               <td className="rounded-l-xl px-4 py-3.5">
-                                <div className="font-semibold text-ink">{acc.full_name}</div>
+                                <div className="font-semibold text-ink">
+                                  {isVacantHouse
+                                    ? `Rumah Kosong (Blok ${acc.unit_code ?? '-'})`
+                                    : acc.full_name}
+                                </div>
                                 <div className="font-mono text-[12px] text-muted">
                                   @{acc.username}
                                 </div>
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5 font-medium text-ink">
-                                {ROLE_LABELS[acc.role]}
+                                <div>{ROLE_LABELS[acc.role]}</div>
+                                {acc.role === 'penghuni' && !isVacantHouse && (
+                                  <div className="text-[11.5px] font-normal text-muted">
+                                    {residentTypeText}
+                                  </div>
+                                )}
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5">
                                 <StatusChip tone={platform === 'Website' ? 'ok' : 'info'}>
@@ -500,15 +563,26 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                                   {acc.unit_code ? `Blok ${acc.unit_code}` : 'Staf kawasan'}
                                 </div>
                                 <div>
-                                  {acc.phone_wa ?? 'Belum diisi'}{' '}
-                                  {acc.role === 'penghuni' &&
-                                    (acc.consent_wa ? '(Kabar aktif)' : '(Dimatikan)')}
+                                  {isVacantHouse
+                                    ? 'Detail penghuni masih kosong'
+                                    : `${acc.phone_wa ?? 'Belum diisi'}${
+                                        acc.role === 'penghuni'
+                                          ? acc.consent_wa
+                                            ? ' (Kabar aktif)'
+                                            : ' (Dimatikan)'
+                                          : ''
+                                      }`}
                                 </div>
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5">
-                                <StatusChip tone={acc.is_active ? 'ok' : 'danger'}>
-                                  {acc.is_active ? 'Aktif' : 'Nonaktif'}
-                                </StatusChip>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <StatusChip tone={acc.is_active ? 'ok' : 'danger'}>
+                                    {acc.is_active ? 'Aktif' : 'Nonaktif'}
+                                  </StatusChip>
+                                  {isVacantHouse && (
+                                    <StatusChip tone="warning">Kosong</StatusChip>
+                                  )}
+                                </div>
                               </td>
                               <td className="whitespace-nowrap rounded-r-xl px-4 py-3.5 text-right">
                                 <div className="inline-flex items-center justify-end gap-2">
@@ -544,6 +618,17 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                 </div>
               </section>
             </div>
+          )}
+
+          {activeTab === 'hunian' && (
+            <UnitOccupancyPanel
+              units={unitOccupancy}
+              occupantHistory={occupantHistory}
+              tickets={tickets}
+              canProvision
+              accessToken={accessToken}
+              onRefresh={loadAll}
+            />
           )}
 
           {activeTab === 'keselamatan' && (

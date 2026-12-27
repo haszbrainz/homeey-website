@@ -8,6 +8,7 @@ import {
   Download,
   FileText,
   Flame,
+  Home,
   LayoutDashboard,
   RefreshCw,
   Search,
@@ -25,6 +26,10 @@ import { PortalShell, type NavMenuItem } from '@/components/PortalShell';
 import { DashboardSkeleton } from '@/components/PortalSkeleton';
 import { AuditAndWaLogsPanel } from '@/components/shared/AuditAndWaLogsPanel';
 import { SafetyManagementPanel } from '@/components/shared/SafetyManagementPanel';
+import {
+  normalizeOccupancyState,
+  UnitOccupancyPanel,
+} from '@/components/shared/UnitOccupancyPanel';
 import { StatusChip } from '@/components/StatusChip';
 import { useToast } from '@/components/ToastProvider';
 import { recordClientAudit } from '@/lib/audit';
@@ -44,6 +49,8 @@ import type {
   SafetyReportSafe,
   Ticket,
   TicketSeverity,
+  UnitOccupantHistory,
+  UnitOccupancyRow,
   WhatsappLog,
 } from '@/lib/types';
 
@@ -52,7 +59,7 @@ interface PengelolaPortalProps {
   accessToken: string | null;
 }
 
-type PengelolaTab = 'ringkasan' | 'tiket' | 'keselamatan' | 'log';
+type PengelolaTab = 'ringkasan' | 'tiket' | 'hunian' | 'keselamatan' | 'log';
 type TicketFilter = 'all' | 'open' | 'overdue' | 'closed';
 
 export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) {
@@ -64,6 +71,8 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [technicians, setTechnicians] = useState<Profile[]>([]);
   const [safetyReports, setSafetyReports] = useState<SafetyReportSafe[]>([]);
+  const [unitOccupancy, setUnitOccupancy] = useState<UnitOccupancyRow[]>([]);
+  const [occupantHistory, setOccupantHistory] = useState<UnitOccupantHistory[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [waLogs, setWaLogs] = useState<WhatsappLog[]>([]);
 
@@ -73,33 +82,44 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
 
   const loadAll = useCallback(async () => {
     const supabase = createClient();
-    const [ticketsRes, techRes, safetyRes, auditRes, waRes] = await Promise.all([
-      supabase.from('tickets').select('*').order('created_at', { ascending: false }),
-      supabase
-        .from('profiles')
-        .select('*')
-        .eq('role', 'teknisi')
-        .eq('is_active', true)
-        .order('full_name', { ascending: true }),
-      supabase
-        .from('v_safety_reports_safe')
-        .select('*')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('audit_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(100),
-      supabase
-        .from('whatsapp_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(100),
-    ]);
+    const [ticketsRes, techRes, safetyRes, occupancyRes, historyRes, auditRes, waRes] =
+      await Promise.all([
+        supabase.from('tickets').select('*').order('created_at', { ascending: false }),
+        supabase
+          .from('profiles')
+          .select('*')
+          .eq('role', 'teknisi')
+          .eq('is_active', true)
+          .order('full_name', { ascending: true }),
+        supabase
+          .from('v_safety_reports_safe')
+          .select('*')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('v_unit_occupancy_status')
+          .select('*')
+          .order('unit_code', { ascending: true }),
+        supabase
+          .from('unit_occupant_history')
+          .select('*')
+          .order('started_at', { ascending: false }),
+        supabase
+          .from('audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100),
+        supabase
+          .from('whatsapp_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
 
     if (ticketsRes.data) setTickets(ticketsRes.data as Ticket[]);
     if (techRes.data) setTechnicians(techRes.data as Profile[]);
     if (safetyRes.data) setSafetyReports(safetyRes.data as SafetyReportSafe[]);
+    if (occupancyRes.data) setUnitOccupancy(occupancyRes.data as UnitOccupancyRow[]);
+    if (historyRes.data) setOccupantHistory(historyRes.data as UnitOccupantHistory[]);
     if (auditRes.data) setAuditLogs(auditRes.data as AuditLog[]);
     if (waRes.data) setWaLogs(waRes.data as WhatsappLog[]);
     setLoading(false);
@@ -134,6 +154,20 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'tickets' },
+        () => {
+          loadAll();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'profiles' },
+        () => {
+          loadAll();
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'unit_occupant_history' },
         () => {
           loadAll();
         }
@@ -199,6 +233,10 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
       })
       .slice(0, 6);
 
+    const vacantHouseCount = unitOccupancy.filter(
+      (u) => normalizeOccupancyState(u) === 'kosong'
+    ).length;
+
     return {
       total,
       openCount: openTickets.length,
@@ -211,10 +249,11 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
       repeatPct,
       activeSosCount,
       activeSafetyCount,
+      vacantHouseCount,
       categoryItems,
       topOpen6,
     };
-  }, [tickets, safetyReports]);
+  }, [tickets, safetyReports, unitOccupancy]);
 
   const filteredTickets = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -418,6 +457,12 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
       badge: metrics.openCount,
     },
     {
+      id: 'hunian',
+      label: 'Hunian & Rumah',
+      icon: Home,
+      badge: metrics.vacantHouseCount,
+    },
+    {
       id: 'keselamatan',
       label: 'Darurat & warga',
       icon: ShieldAlert,
@@ -430,6 +475,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
   const pageTitles: Record<PengelolaTab, string> = {
     ringkasan: 'Ringkasan Kawasan',
     tiket: 'Daftar Laporan Warga',
+    hunian: 'Hunian & Rumah Kosong',
     keselamatan: 'Darurat & Laporan Warga',
     log: 'Riwayat & Pesan WhatsApp',
   };
@@ -984,6 +1030,15 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                 </div>
               </section>
             </div>
+          )}
+
+          {activeTab === 'hunian' && (
+            <UnitOccupancyPanel
+              units={unitOccupancy}
+              occupantHistory={occupantHistory}
+              tickets={tickets}
+              onRefresh={loadAll}
+            />
           )}
 
           {activeTab === 'keselamatan' && (
