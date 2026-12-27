@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024" fill="none">
+  <defs>
+    <!-- Symmetrical top-to-bottom dimensional emerald gradient for the house arch -->
+    <linearGradient id="homeeyArchGrad" x1="50%" y1="6%" x2="50%" y2="90%">
+      <stop offset="0%" stop-color="#5EC062"/>
+      <stop offset="32%" stop-color="#439E4D"/>
+      <stop offset="70%" stop-color="#226D38"/>
+      <stop offset="100%" stop-color="#0E3B1F"/>
+    </linearGradient>
+    <!-- Subtle sunlit glow along upper roofline apex -->
+    <linearGradient id="homeeyArchHighlight" x1="42%" y1="4%" x2="56%" y2="54%">
+      <stop offset="0%" stop-color="#89DB86" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#226D38" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Inner leaf: fresh green upper-left to deep emerald lower-right -->
+    <linearGradient id="homeeyLeafBase" x1="26%" y1="54%" x2="72%" y2="92%">
+      <stop offset="0%" stop-color="#5AC060"/>
+      <stop offset="48%" stop-color="#358C45"/>
+      <stop offset="100%" stop-color="#154D28"/>
+    </linearGradient>
+    <!-- Soft sunlit fold on upper-left half of the leaf -->
+    <linearGradient id="homeeyLeafLight" x1="30%" y1="52%" x2="62%" y2="85%">
+      <stop offset="0%" stop-color="#7AD479" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#45A450" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#216C37" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer protective house arch -->
+  <path
+    d="M 50 6.5
+       C 53.6 6.5 57.1 7.7 60.0 10.0
+       L 87.8 32.0
+       C 91.1 34.6 93.0 38.6 93.0 42.8
+       L 93.0 69.2
+       C 93.0 74.2 90.6 78.9 86.5 81.8
+       L 78.6 87.6
+       L 78.6 59.8
+       C 78.6 57.1 77.3 54.6 75.2 53.0
+       L 51.4 34.4
+       C 50.6 33.8 49.4 33.8 48.6 34.4
+       L 24.8 53.0
+       C 22.7 54.6 21.4 57.1 21.4 59.8
+       L 21.4 87.6
+       L 13.5 81.8
+       C 9.4 78.9 7.0 74.2 7.0 69.2
+       L 7.0 42.8
+       C 7.0 38.6 8.9 34.6 12.2 32.0
+       L 40.0 10.0
+       C 42.9 7.7 46.4 6.5 50 6.5 Z"
+    fill="url(#homeeyArchGrad)"
+  />
+  <path
+    d="M 50 6.5
+       C 53.6 6.5 57.1 7.7 60.0 10.0
+       L 87.8 32.0
+       C 91.1 34.6 93.0 38.6 93.0 42.8
+       L 93.0 69.2
+       C 93.0 74.2 90.6 78.9 86.5 81.8
+       L 78.6 87.6
+       L 78.6 59.8
+       C 78.6 57.1 77.3 54.6 75.2 53.0
+       L 51.4 34.4
+       C 50.6 33.8 49.4 33.8 48.6 34.4
+       L 24.8 53.0
+       C 22.7 54.6 21.4 57.1 21.4 59.8
+       L 21.4 87.6
+       L 13.5 81.8
+       C 9.4 78.9 7.0 74.2 7.0 69.2
+       L 7.0 42.8
+       C 7.0 38.6 8.9 34.6 12.2 32.0
+       L 40.0 10.0
+       C 42.9 7.7 46.4 6.5 50 6.5 Z"
+    fill="url(#homeeyArchHighlight)"
+  />
+
+  <!-- Inner botanical leaf -->
+  <path
+    d="M 33.2 95.5
+       C 34.2 89.2 34.1 82.8 34.3 75.8
+       C 34.6 62.6 43.2 53.2 57.2 53.0
+       C 62.8 52.9 66.2 55.6 66.4 60.8
+       C 66.8 73.2 61.6 84.8 47.6 88.6
+       C 42.4 90.0 37.6 92.6 33.2 95.5 Z"
+    fill="url(#homeeyLeafBase)"
+  />
+
+  <!-- Sunlit upper-left leaf blade -->
+  <path
+    d="M 33.2 95.5
+       C 34.2 89.2 34.1 82.8 34.3 75.8
+       C 34.6 62.6 43.2 53.2 57.2 53.0
+       C 61.0 52.9 63.8 54.2 65.1 56.8
+       C 55.2 62.8 44.2 74.6 33.2 95.5 Z"
+    fill="url(#homeeyLeafLight)"
+  />
+
+  <!-- Soft organic midrib crease -->
+  <path
+    d="M 36.4 89.4 C 43.0 78.8 50.8 68.8 60.4 60.0"
+    stroke="#164E28"
+    stroke-opacity="0.16"
+    stroke-width="1.15"
+    stroke-linecap="round"
+  />
+</svg>
