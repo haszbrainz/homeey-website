@@ -52,7 +52,7 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
         </span>
 
         <div className="flex items-center gap-1.5 text-[11px]">
-          <span className="font-mono">0</span>
+          <span className="tabular-nums">0</span>
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span
               key={lvl}
@@ -94,10 +94,10 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
                       color: isHighContrast ? 'var(--heat-fg-high)' : 'var(--heat-fg-low)',
                     }}
                   >
-                    <span className="font-mono text-[10px] font-medium leading-none tabular-nums">
+                    <span className="text-[10px] font-medium leading-none tabular-nums">
                       {code}
                     </span>
-                    <span className="mt-1 font-mono text-[10px] font-semibold leading-none opacity-80 tabular-nums">
+                    <span className="mt-1 text-[10px] font-semibold leading-none opacity-80 tabular-nums">
                       {stat.total > 0 ? stat.total : '·'}
                     </span>
                   </button>

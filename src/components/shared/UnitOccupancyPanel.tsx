@@ -635,7 +635,7 @@ export function UnitOccupancyPanel({
                 className="flex items-center gap-2.5 rounded-xl bg-surface px-3.5 py-2 text-[12.5px] text-ink"
               >
                 <span className="font-bold">Blok {item.unit_code}</span>
-                <span className="font-mono text-primary">{item.username}</span>
+                <span className="font-semibold text-primary">{item.username}</span>
                 <span className="text-muted">Sandi {item.initial_password}</span>
                 <button
                   type="button"
@@ -884,7 +884,7 @@ export function UnitOccupancyPanel({
                         </div>
                         {unit.account_username ? (
                           <div className="mt-0.5 flex items-center gap-1.5">
-                            <span className="font-mono text-[12px] text-primary">
+                            <span className="text-[12px] font-medium text-primary">
                               {unit.account_username}
                             </span>
                             <button
@@ -1135,7 +1135,7 @@ export function UnitOccupancyPanel({
                     Kode Akun Permanen
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[14px] font-semibold text-primary">
+                    <span className="text-[14px] font-semibold text-primary">
                       {selectedUnit.account_username ?? 'Belum dibuat'}
                     </span>
                     {selectedUnit.account_username && (
@@ -1231,7 +1231,7 @@ export function UnitOccupancyPanel({
                         <div className="text-[11px] font-medium text-muted">
                           Kode akun rumah
                         </div>
-                        <div className="mt-0.5 font-mono text-[14px] font-bold text-primary">
+                        <div className="mt-0.5 text-[14px] font-semibold text-primary">
                           {generatedAccess.username}
                         </div>
                       </div>
@@ -1239,7 +1239,7 @@ export function UnitOccupancyPanel({
                         <div className="text-[11px] font-medium text-muted">
                           Sandi sementara
                         </div>
-                        <div className="mt-0.5 font-mono text-[14px] font-bold text-ink">
+                        <div className="mt-0.5 text-[14px] font-semibold text-ink tabular-nums">
                           {generatedAccess.temporary_password}
                         </div>
                       </div>
@@ -1318,7 +1318,7 @@ export function UnitOccupancyPanel({
                         Akun simulasi berjalan dipertahankan.
                       </strong>{' '}
                       Akun{' '}
-                      <span className="font-mono text-primary">
+                      <span className="font-semibold text-primary">
                         {selectedUnit.account_username}
                       </span>{' '}
                       (Blok {selectedUnit.unit_code}) dijaga tetap aktif untuk demo. Gunakan unit lain seperti Blok A-01 atau A-02 setelah dihuni untuk menguji fitur kosongkan akun rumah.
@@ -1449,11 +1449,11 @@ export function UnitOccupancyPanel({
                     <div className="font-bold">Detail penghuni masih kosong</div>
                     <p className="mt-1 opacity-90">
                       Akun permanen{' '}
-                      <span className="font-mono font-bold">
+                      <span className="font-semibold">
                         {selectedUnit.account_username}
                       </span>{' '}
                       memakai sandi bawaan awal{' '}
-                      <span className="font-mono font-bold">homeey123</span> bila belum pernah diubah. Untuk serah terima kunci, atur sandi sementara baru di bawah agar lebih aman dan langsung bisa disalin.
+                      <span className="font-semibold">homeey123</span> bila belum pernah diubah. Untuk serah terima kunci, atur sandi sementara baru di bawah agar lebih aman dan langsung bisa disalin.
                     </p>
                   </div>
 

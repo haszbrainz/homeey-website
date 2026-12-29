@@ -577,7 +577,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                   <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {metrics.openCount}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                  <div className="mt-2 text-[12px] text-muted tabular-nums">
                     Dari {metrics.total} total laporan
                   </div>
                 </div>

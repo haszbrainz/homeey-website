@@ -65,7 +65,7 @@ export function CategoryBarChart({ items, mode = 'count' }: CategoryBarChartProp
               >
                 {row.label}
               </span>
-              <span className="font-mono text-[12px] text-muted tabular-nums">
+              <span className="text-[12px] font-medium text-muted tabular-nums">
                 {mode === 'cost'
                   ? `${formatIDR(row.cost)} (${pct}%)`
                   : `${row.count} (${pct}%)`}

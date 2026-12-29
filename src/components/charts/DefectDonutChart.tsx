@@ -91,7 +91,7 @@ export function DefectDonutChart({ items }: DefectDonutChartProps) {
                 />
                 <span className="truncate text-ink">{row.label}</span>
               </span>
-              <span className="shrink-0 font-mono text-[12px] text-muted tabular-nums">
+              <span className="shrink-0 text-[12px] font-medium text-muted tabular-nums">
                 {row.value} ({pct}%)
               </span>
             </div>

@@ -158,7 +158,7 @@ export function PortalShell({
                       </span>
                     ) : (
                       <span
-                        className="font-mono text-[12px] font-medium tabular-nums"
+                        className="text-[12px] font-medium tabular-nums"
                         style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
                       >
                         {item.badge}
@@ -290,7 +290,7 @@ export function PortalShell({
                         </span>
                       ) : (
                         <span
-                          className="font-mono text-[12px] font-medium tabular-nums"
+                          className="text-[12px] font-medium tabular-nums"
                           style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
                         >
                           {item.badge}

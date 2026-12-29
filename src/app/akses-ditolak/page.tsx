@@ -32,7 +32,7 @@ function AccessDeniedContent() {
           <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
             Peran akun Anda tidak memiliki akses ke halaman{' '}
             {attempted ? (
-              <code className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[13px] font-semibold text-ink">
+              <code className="rounded-md bg-canvas px-2 py-0.5 text-[13px] font-semibold text-ink">
                 {attempted}
               </code>
             ) : (

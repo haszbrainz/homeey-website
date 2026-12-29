@@ -178,7 +178,7 @@ export function SafetyManagementPanel({
 
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[13.5px] font-bold text-ink tabular-nums">
+                        <span className="text-[13.5px] font-semibold text-ink tabular-nums">
                           E{rep.report_number}
                         </span>
                         <StatusChip tone={isSos ? 'danger' : 'info'}>

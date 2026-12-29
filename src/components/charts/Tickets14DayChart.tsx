@@ -61,7 +61,7 @@ export function Tickets14DayChart({ tickets }: Tickets14DayChartProps) {
           />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'ui-monospace, monospace' }}
+            tick={{ fontSize: 11, fill: 'var(--muted)' }}
             tickLine={false}
             axisLine={false}
             interval={2}
@@ -69,7 +69,7 @@ export function Tickets14DayChart({ tickets }: Tickets14DayChartProps) {
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'ui-monospace, monospace' }}
+            tick={{ fontSize: 11, fill: 'var(--muted)' }}
             tickLine={false}
             axisLine={false}
           />

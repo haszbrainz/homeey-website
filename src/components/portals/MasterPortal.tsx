@@ -419,7 +419,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                   <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {stats.openTickets}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                  <div className="mt-2 text-[12px] text-muted tabular-nums">
                     Dari {tickets.length} laporan warga
                   </div>
                 </div>
@@ -502,7 +502,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                                     ? `Rumah Kosong (Blok ${acc.unit_code ?? '-'})`
                                     : acc.full_name}
                                 </div>
-                                <div className="font-mono text-[12px] text-muted">
+                                <div className="text-[12px] text-muted">
                                   @{acc.username}
                                 </div>
                               </td>

@@ -232,7 +232,7 @@ export function AuditAndWaLogsPanel({
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5">
-                          <code className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[12px] font-semibold text-ink">
+                          <code className="rounded-md bg-canvas px-2 py-0.5 text-[12px] font-medium text-ink">
                             {log.provider}
                           </code>
                         </td>
@@ -287,7 +287,7 @@ export function AuditAndWaLogsPanel({
                         <div className="text-[13px] text-muted">{log.action}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-[12px] text-muted tabular-nums">
+                    <span className="shrink-0 text-[12px] text-muted tabular-nums">
                       {formatDateTime(log.created_at)}
                     </span>
                   </div>

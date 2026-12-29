@@ -85,7 +85,7 @@ export function SlaCircularRing({
         </div>
       </div>
 
-      <div className="font-mono text-[12px] text-muted tabular-nums">
+      <div className="text-[12px] text-muted tabular-nums">
         Dari {totalCount} laporan warga
       </div>
     </div>

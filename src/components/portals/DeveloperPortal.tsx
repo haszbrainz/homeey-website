@@ -164,7 +164,7 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
                   <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {portfolio?.units_count ?? 40} rumah
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                  <div className="mt-2 text-[12px] text-muted tabular-nums">
                     {portfolio?.total_tickets ?? 0} total laporan masuk
                   </div>
                 </div>
@@ -176,7 +176,7 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
                       ? `${Number(portfolio.avg_resolution_days).toFixed(1)} hari`
                       : '-'}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                  <div className="mt-2 text-[12px] text-muted tabular-nums">
                     Respons awal{' '}
                     {portfolio
                       ? `${Number(portfolio.avg_first_response_hours).toFixed(1)} jam`
@@ -199,7 +199,7 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
                   <div className="mt-3 text-[26px] font-semibold leading-none text-ink tabular-nums">
                     {formatIDR(portfolio?.cost_per_unit ?? 0)}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                  <div className="mt-2 text-[12px] text-muted tabular-nums">
                     Total {formatIDR(totalCost)}
                   </div>
                 </div>
