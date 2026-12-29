@@ -35,8 +35,10 @@
   --ok-fg: #0f766e;
   --warn-bg: #fef3c7;
   --warn-fg: #92400e;
+  --on-warn-solid: #ffffff;
   --info-bg: #ebf3fe;
   --info-fg: #1d4ed8;
+  --on-info-solid: #ffffff;
   --danger-bg: #fee2e2;
   --danger-fg: #b91c1c;
 
@@ -78,8 +80,10 @@
   --ok-fg: #5eead4;
   --warn-bg: #362814;
   --warn-fg: #fcd34d;
+  --on-warn-solid: #111827;
   --info-bg: #182840;
   --info-fg: #93c5fd;
+  --on-info-solid: #0b1629;
   --danger-bg: #381818;
   --danger-fg: #fca5a5;
 

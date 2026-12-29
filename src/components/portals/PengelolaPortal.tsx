@@ -559,8 +559,11 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                       setTicketFilter('overdue');
                       setActiveTab('tiket');
                     }}
-                    className="h-9 rounded-[8px] px-3.5 text-[12px] font-medium transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: 'var(--warn-fg)', color: '#FFFFFF' }}
+                    className="h-9 rounded-[8px] px-3.5 text-[12px] font-semibold transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: 'var(--warn-fg)',
+                      color: 'var(--on-warn-solid)',
+                    }}
                   >
                     Lihat yang terlambat
                   </button>

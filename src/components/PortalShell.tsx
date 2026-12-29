@@ -333,7 +333,7 @@ export function PortalShell({
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-4 text-[13px] font-semibold transition-opacity hover:opacity-90"
                 style={{
                   backgroundColor: 'var(--info-fg)',
-                  color: '#FFFFFF',
+                  color: 'var(--on-info-solid)',
                 }}
               >
                 <ArrowLeft className="h-4 w-4" />
