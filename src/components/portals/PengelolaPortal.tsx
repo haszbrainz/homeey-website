@@ -3,20 +3,16 @@
 import {
   AlertTriangle,
   ArrowRight,
-  BarChart3,
   Camera,
-  Clock,
   Download,
   Eye,
   FileText,
-  Flame,
   Home,
   LayoutDashboard,
   RefreshCw,
   Search,
   ShieldAlert,
   Ticket as TicketIcon,
-  Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CategoryBarChart } from '@/components/charts/CategoryBarChart';
@@ -154,7 +150,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
           } | null;
           if (payload.eventType === 'INSERT' && row?.kind === 'sos' && row?.stage === 0) {
             notify(
-              `Panggilan darurat baru dari Blok ${row.target_location ?? '-'}! Tanggapi segera.`,
+              `Panggilan darurat baru dari Blok ${row.target_location ?? '-'}, tanggapi segera.`,
               'danger'
             );
           }
@@ -504,29 +500,26 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
       ) : (
         <>
           {activeTab === 'ringkasan' && (
-            <div className="space-y-6">
-              {/* Kartu Fokus Hijau Solid */}
-              <section
-                className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] px-6 py-5 sm:px-7"
-                style={{ backgroundColor: '#0F766E', color: '#FFFFFF' }}
-              >
+            <div className="space-y-5">
+              {/* Calm Workspace Action Bar (quiet chrome, one accent CTA) */}
+              <section className="surface-card flex flex-wrap items-center justify-between gap-4 px-6 py-5">
                 <div className="max-w-xl">
-                  <h2 className="text-[18px] font-bold leading-snug tracking-[-0.015em] sm:text-[20px]">
-                    Kelola Laporan Taman Lestari
+                  <h2 className="text-[16px] font-semibold leading-snug text-ink">
+                    Operasional Taman Lestari
                   </h2>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-white/80 tabular-nums">
+                  <p className="mt-1 text-[13px] text-muted tabular-nums">
                     {metrics.awaitingAction > 0
-                      ? `${metrics.awaitingAction} laporan baru menunggu tindakan.`
-                      : 'Semua laporan masuk sudah ditangani.'}
+                      ? `${metrics.awaitingAction} laporan baru menunggu pengecekan`
+                      : 'Semua laporan masuk sudah ditindaklanjuti'}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => loadAll()}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white/15 px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/25"
+                    className="btn-secondary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                   >
-                    <RefreshCw className="h-4 w-4" />
+                    <RefreshCw className="h-4 w-4 text-muted" strokeWidth={1.65} />
                     <span>Segarkan</span>
                   </button>
                   <button
@@ -535,10 +528,10 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                       setTicketFilter('open');
                       setActiveTab('tiket');
                     }}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white px-5 text-[13.5px] font-bold text-[#0F766E] transition-opacity hover:opacity-95"
+                    className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                   >
                     <span>Buka Daftar Laporan</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.65} />
                   </button>
                 </div>
               </section>
@@ -547,17 +540,17 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
               {metrics.openOverdueCount > 0 && (
                 <div
                   role="status"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-5 py-3.5"
                   style={{
                     backgroundColor: 'var(--warn-bg)',
                     color: 'var(--warn-fg)',
                   }}
                 >
-                  <div className="flex items-center gap-3 text-[14px] font-semibold">
-                    <AlertTriangle className="h-5 w-5 shrink-0" />
+                  <div className="flex items-center gap-2.5 text-[13px] font-medium">
+                    <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.75} />
                     <span className="tabular-nums">
                       {metrics.openOverdueCount} laporan aktif sudah melewati batas respons 24
-                      jam.
+                      jam
                     </span>
                   </div>
                   <button
@@ -566,7 +559,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                       setTicketFilter('overdue');
                       setActiveTab('tiket');
                     }}
-                    className="min-h-[38px] rounded-xl px-4 text-[13px] font-bold transition-opacity hover:opacity-90"
+                    className="h-9 rounded-[8px] px-3.5 text-[12px] font-medium transition-opacity hover:opacity-90"
                     style={{ backgroundColor: 'var(--warn-fg)', color: '#FFFFFF' }}
                   >
                     Lihat yang terlambat
@@ -574,99 +567,55 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                 </div>
               )}
 
-              {/* 4 KPI Cards */}
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Laporan aktif</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <TicketIcon className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+              {/* 4 KPI Cards — numbers first, calm typography */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Laporan aktif</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {metrics.openCount}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted tabular-nums">
-                    Dari {metrics.total} total laporan masuk
+                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                    Dari {metrics.total} total laporan
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Ketepatan 24 jam</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <Clock className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Ketepatan 24 jam</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {metrics.slaPct === null ? '-' : `${metrics.slaPct}%`}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
-                    Target respons awal maksimal 24 jam
+                  <div className="mt-2 text-[12px] text-muted">
+                    Target respons awal 24 jam
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Rata-rata respons</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--info-bg)',
-                        color: 'var(--info-fg)',
-                      }}
-                    >
-                      <Wrench className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Rata-rata respons</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {metrics.avgFirstResponseHours === null
                       ? '-'
                       : `${metrics.avgFirstResponseHours.toFixed(1)} jam`}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
-                    Waktu tunggu sampai teknisi ditugaskan
+                  <div className="mt-2 text-[12px] text-muted">
+                    Hingga teknisi ditugaskan
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Laporan berulang</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--warn-bg)',
-                        color: 'var(--warn-fg)',
-                      }}
-                    >
-                      <Flame className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Laporan berulang</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {metrics.repeatPct === null ? '-' : `${metrics.repeatPct}%`}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Rumah &amp; keluhan serupa &gt; 1×
                   </div>
                 </div>
               </div>
 
-              {/* Area Chart 14 Hari + Ring Ketepatan 24 Jam */}
-              <div className="grid gap-5 lg:grid-cols-[1.45fr_0.9fr]">
+              {/* Area Chart 14 Hari (Primary Moment) + Ring Ketepatan 24 Jam */}
+              <div className="grid gap-4 lg:grid-cols-[1.6fr_0.85fr]">
                 <section className="surface-card p-6">
-                  <h2 className="text-[17px] font-semibold text-ink">
+                  <h2 className="text-[16px] font-semibold text-ink">
                     Laporan Masuk 14 Hari Terakhir
                   </h2>
                   <div className="mt-4">
@@ -676,11 +625,11 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
 
                 <section className="surface-card flex flex-col justify-between p-6">
                   <div>
-                    <h2 className="text-[17px] font-semibold text-ink">
+                    <h2 className="text-[16px] font-semibold text-ink">
                       Ketepatan Respons 24 Jam
                     </h2>
                   </div>
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <SlaCircularRing
                       slaPct={metrics.slaPct}
                       withinCount={metrics.withinCount}
@@ -691,11 +640,11 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                 </section>
               </div>
 
-              {/* Sebaran 48 Rumah + Bar Chart 6 Jenis Keluhan */}
-              <div className="grid gap-5 xl:grid-cols-[1.35fr_0.95fr]">
+              {/* Sebaran 48 Rumah + Ranked 6 Jenis Keluhan */}
+              <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
                 <section className="surface-card p-6">
-                  <h2 className="text-[17px] font-semibold text-ink">
-                    Sebaran Laporan per Rumah (Blok A sampai D)
+                  <h2 className="text-[16px] font-semibold text-ink">
+                    Sebaran Laporan per Rumah
                   </h2>
                   <div className="mt-4">
                     <UnitHeatmap48 tickets={tickets} />
@@ -703,10 +652,7 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                 </section>
 
                 <section className="surface-card p-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[17px] font-semibold text-ink">6 Jenis Keluhan</h2>
-                    <BarChart3 className="h-5 w-5 text-muted" />
-                  </div>
+                  <h2 className="text-[16px] font-semibold text-ink">6 Jenis Keluhan</h2>
                   <div className="mt-5">
                     <CategoryBarChart items={metrics.categoryItems} mode="count" />
                   </div>
@@ -715,19 +661,17 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
 
               {/* Tabel 6 Laporan Prioritas Teratas */}
               <section className="surface-card p-6">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-[17px] font-semibold text-ink">
-                      6 Laporan Prioritas Teratas
-                    </h2>
-                  </div>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-[16px] font-semibold text-ink">
+                    6 Laporan Prioritas Teratas
+                  </h2>
                   <button
                     type="button"
                     onClick={() => {
                       setTicketFilter('open');
                       setActiveTab('tiket');
                     }}
-                    className="btn-secondary min-h-[40px] px-4 text-[13px]"
+                    className="btn-secondary h-9 min-h-[36px] px-3.5 text-[13px]"
                   >
                     Lihat semua laporan
                   </button>
@@ -819,26 +763,26 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
           )}
 
           {activeTab === 'tiket' && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div className="surface-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <h2 className="text-[18px] font-semibold text-ink">
+                  <h2 className="text-[16px] font-semibold text-ink">
                     Antrean Laporan &amp; Teknisi
                   </h2>
                   <button
                     type="button"
                     onClick={handleExportTicketsCsv}
                     disabled={filteredTickets.length === 0}
-                    className="btn-secondary inline-flex min-h-[40px] items-center gap-2 px-4 text-[13px]"
+                    className="btn-secondary inline-flex h-9 min-h-[36px] items-center gap-2 px-3.5 text-[13px]"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 text-muted" strokeWidth={1.65} />
                     <span>Ekspor CSV</span>
                   </button>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <div
-                    className="inline-flex flex-wrap items-center gap-1 rounded-full p-1"
+                    className="inline-flex flex-wrap items-center gap-1 rounded-[10px] p-1"
                     style={{ backgroundColor: 'var(--canvas)' }}
                   >
                     {(
@@ -855,13 +799,13 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                           key={id}
                           type="button"
                           onClick={() => setTicketFilter(id)}
-                          className="min-h-[34px] rounded-full px-3.5 text-[12.5px] font-semibold tabular-nums transition-all"
+                          className="h-8 rounded-[7px] px-3 text-[12px] font-medium tabular-nums transition-[background-color,color,box-shadow] duration-150"
                           style={
                             active
                               ? {
                                   backgroundColor: 'var(--surface)',
-                                  color: 'var(--primary)',
-                                  boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
+                                  color: 'var(--ink)',
+                                  boxShadow: '0 1px 2px rgba(17, 24, 39, 0.08)',
                                 }
                               : { color: 'var(--muted)' }
                           }
@@ -873,13 +817,16 @@ export function PengelolaPortal({ profile, accessToken }: PengelolaPortalProps) 
                   </div>
 
                   <div className="relative min-w-[240px] flex-1 sm:max-w-xs">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                      strokeWidth={1.65}
+                    />
                     <input
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari nomor laporan, blok, keluhan..."
-                      className="field-control w-full pl-10 pr-4 text-[13.5px]"
+                      placeholder="Cari laporan atau blok"
+                      className="field-control h-10 w-full pl-9 pr-3.5 text-[13px]"
                     />
                   </div>
                 </div>

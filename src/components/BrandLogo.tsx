@@ -99,15 +99,15 @@ export function BrandLogo({
       )}
       <div className="min-w-0">
         <div
-          className="text-[18px] font-bold leading-tight tracking-[-0.02em]"
+          className="text-[17px] font-semibold leading-tight"
           style={{ color: inverted ? '#FFFFFF' : 'var(--ink)' }}
         >
           Homeey
         </div>
         {!compact && (
           <div
-            className="truncate text-[12px] font-medium"
-            style={{ color: inverted ? 'rgba(255, 255, 255, 0.8)' : 'var(--muted)' }}
+            className="truncate text-[12px] font-normal"
+            style={{ color: inverted ? 'rgba(255, 255, 255, 0.78)' : 'var(--muted)' }}
           >
             {subtitle}
           </div>

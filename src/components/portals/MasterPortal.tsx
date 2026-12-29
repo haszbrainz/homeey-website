@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  AlertTriangle,
   Eye,
   FileText,
   Home,
@@ -9,7 +8,6 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldAlert,
-  Ticket as TicketIcon,
   Users,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -347,28 +345,25 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
       ) : (
         <>
           {activeTab === 'akun' && (
-            <div className="space-y-6">
-              {/* Kartu Fokus Pengawasan */}
-              <section
-                className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] px-6 py-5 sm:px-7"
-                style={{ backgroundColor: '#0F766E', color: '#FFFFFF' }}
-              >
+            <div className="space-y-5">
+              {/* Calm Workspace Header */}
+              <section className="surface-card flex flex-wrap items-center justify-between gap-4 px-6 py-5">
                 <div className="max-w-xl">
-                  <h2 className="text-[18px] font-bold leading-snug sm:text-[20px]">
+                  <h2 className="text-[16px] font-semibold leading-snug text-ink">
                     Kendali Akun Kawasan
                   </h2>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-white/80">
-                    Kelola akses seluruh peran Website dan aplikasi Mobile Taman Lestari.
+                  <p className="mt-1 text-[13px] text-muted">
+                    Kelola akses seluruh peran Website dan aplikasi Mobile Taman Lestari
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => loadAll()}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white/15 px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/25"
+                    className="btn-secondary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                   >
-                    <RefreshCw className="h-4 w-4" />
+                    <RefreshCw className="h-4 w-4 text-muted" strokeWidth={1.65} />
                     <span>Segarkan</span>
                   </button>
 
@@ -376,21 +371,21 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                     <button
                       type="button"
                       onClick={() => setConfirmReset(true)}
-                      className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-bold text-[#0F766E] transition-opacity hover:opacity-95"
+                      className="btn-primary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                     >
-                      <RotateCcw className="h-4 w-4" />
+                      <RotateCcw className="h-4 w-4" strokeWidth={1.65} />
                       <span>Pulihkan data contoh</span>
                     </button>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3.5 py-1.5 text-[#111827]">
-                      <span className="text-[12.5px] font-semibold">
+                    <div className="tonal-block flex flex-wrap items-center gap-2 px-3 py-1.5">
+                      <span className="text-[12px] font-medium text-ink">
                         Pulihkan akun &amp; laporan contoh?
                       </span>
                       <button
                         type="button"
                         disabled={resetting}
                         onClick={handleResetDemo}
-                        className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-[12px] font-bold text-white"
+                        className="btn-primary h-8 min-h-[32px] px-3 text-[12px]"
                       >
                         {resetting ? 'Memulihkan...' : 'Ya, pulihkan'}
                       </button>
@@ -398,7 +393,7 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                         type="button"
                         disabled={resetting}
                         onClick={() => setConfirmReset(false)}
-                        className="rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-[#475569] hover:text-[#111827]"
+                        className="h-8 px-2 text-[12px] font-medium text-muted hover:text-ink"
                       >
                         Batal
                       </button>
@@ -407,90 +402,49 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
                 </div>
               </section>
 
-              {/* 4 KPI Master */}
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Akun aktif</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <Users className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+              {/* 4 KPI Master — clean numbers, zero decorative circles */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Akun aktif</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {stats.activeAccounts}/{stats.totalAccounts}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Website &amp; aplikasi Mobile
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Laporan aktif</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <TicketIcon className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Laporan aktif</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {stats.openTickets}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted tabular-nums">
+                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
                     Dari {tickets.length} laporan warga
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Darurat aktif</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--danger-bg)',
-                        color: 'var(--danger-fg)',
-                      }}
-                    >
-                      <AlertTriangle className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Darurat aktif</div>
+                  <div
+                    className="mt-3 text-[28px] font-semibold leading-none tabular-nums"
+                    style={{
+                      color: stats.activeSos > 0 ? 'var(--danger-fg)' : 'var(--ink)',
+                    }}
+                  >
                     {stats.activeSos}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Target respons maksimal 5 menit
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">
-                      Laporan warga aktif
-                    </span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--info-bg)',
-                        color: 'var(--info-fg)',
-                      }}
-                    >
-                      <ShieldAlert className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Laporan warga aktif</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {stats.activeObs}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Pelapor anonim tetap dirahasiakan
                   </div>
                 </div>
@@ -498,8 +452,8 @@ export function MasterPortal({ profile, accessToken }: MasterPortalProps) {
 
               {/* Tabel seluruh akun non-master */}
               <section className="surface-card p-6">
-                <div className="mb-5">
-                  <h2 className="text-[17px] font-semibold text-ink">
+                <div className="mb-4">
+                  <h2 className="text-[16px] font-semibold text-ink">
                     Daftar Akun Kawasan
                   </h2>
                 </div>

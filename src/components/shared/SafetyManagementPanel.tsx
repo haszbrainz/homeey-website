@@ -100,7 +100,7 @@ export function SafetyManagementPanel({
           </div>
 
           <div
-            className="inline-flex flex-wrap items-center gap-1 rounded-full p-1"
+            className="inline-flex flex-wrap items-center gap-1 rounded-[10px] p-1"
             style={{ backgroundColor: 'var(--canvas)' }}
           >
             {(
@@ -117,13 +117,13 @@ export function SafetyManagementPanel({
                   key={id}
                   type="button"
                   onClick={() => setFilter(id)}
-                  className="min-h-[34px] rounded-full px-3.5 text-[12.5px] font-semibold transition-all duration-150"
+                  className="h-8 rounded-[7px] px-3 text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150"
                   style={
                     active
                       ? {
                           backgroundColor: 'var(--surface)',
-                          color: 'var(--primary)',
-                          boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
+                          color: 'var(--ink)',
+                          boxShadow: '0 1px 2px rgba(17, 24, 39, 0.08)',
                         }
                       : { color: 'var(--muted)' }
                   }
@@ -182,7 +182,7 @@ export function SafetyManagementPanel({
                           E{rep.report_number}
                         </span>
                         <StatusChip tone={isSos ? 'danger' : 'info'}>
-                          {isSos ? 'DARURAT' : 'Laporan warga'}
+                          {isSos ? 'Darurat' : 'Laporan warga'}
                         </StatusChip>
                         <StatusChip tone={stageInfo.tone}>{stageInfo.label}</StatusChip>
                         {rep.is_late && (

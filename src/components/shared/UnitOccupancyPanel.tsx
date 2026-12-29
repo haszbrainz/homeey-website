@@ -1,13 +1,11 @@
 'use client';
 
 import {
-  Building2,
   Camera,
   Check,
   Copy,
   Download,
   Eye,
-  Home,
   KeyRound,
   Mail,
   Phone,
@@ -16,7 +14,6 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  UserCheck,
   Wrench,
   X,
 } from 'lucide-react';
@@ -558,89 +555,50 @@ export function UnitOccupancyPanel({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 4 KPI Ringkasan Hunian */}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="surface-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-muted">Rumah kosong</span>
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: 'var(--warn-bg)',
-                color: 'var(--warn-fg)',
-              }}
-            >
-              <KeyRound className="h-[18px] w-[18px]" />
-            </span>
-          </div>
-          <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+    <div className="space-y-5">
+      {/* 4 KPI Ringkasan Hunian — numbers first, calm typography */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="surface-card p-5">
+          <div className="text-[13px] text-muted">Rumah kosong</div>
+          <div
+            className="mt-3 text-[28px] font-semibold leading-none tabular-nums"
+            style={{
+              color: counts.kosong > 0 ? 'var(--warn-fg)' : 'var(--ink)',
+            }}
+          >
             {counts.kosong}
           </div>
-          <div className="mt-2 text-[12.5px] text-muted">
+          <div className="mt-2 text-[12px] text-muted">
             Akun siap diisi penghuni baru
           </div>
         </div>
 
-        <div className="surface-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-muted">Sudah dihuni</span>
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: 'var(--primary-soft)',
-                color: 'var(--primary)',
-              }}
-            >
-              <UserCheck className="h-[18px] w-[18px]" />
-            </span>
-          </div>
-          <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+        <div className="surface-card p-5">
+          <div className="text-[13px] text-muted">Sudah dihuni</div>
+          <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
             {counts.terisi}
           </div>
-          <div className="mt-2 text-[12.5px] text-muted">
+          <div className="mt-2 text-[12px] text-muted">
             Detail penghuni aktif terisi lengkap
           </div>
         </div>
 
-        <div className="surface-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-muted">Belum ada akun</span>
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: 'var(--info-bg)',
-                color: 'var(--info-fg)',
-              }}
-            >
-              <Home className="h-[18px] w-[18px]" />
-            </span>
-          </div>
-          <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+        <div className="surface-card p-5">
+          <div className="text-[13px] text-muted">Belum ada akun</div>
+          <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
             {counts.belumAdaAkun}
           </div>
-          <div className="mt-2 text-[12.5px] text-muted">
-            Siap dibuatkan akun permanen kapan saja
+          <div className="mt-2 text-[12px] text-muted">
+            Siap dibuatkan akun permanen
           </div>
         </div>
 
-        <div className="surface-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-muted">Total unit kawasan</span>
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: 'var(--primary-soft)',
-                color: 'var(--primary)',
-              }}
-            >
-              <Building2 className="h-[18px] w-[18px]" />
-            </span>
-          </div>
-          <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+        <div className="surface-card p-5">
+          <div className="text-[13px] text-muted">Total unit kawasan</div>
+          <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
             {counts.total}
           </div>
-          <div className="mt-2 text-[12.5px] text-muted">
+          <div className="mt-2 text-[12px] text-muted">
             1 rumah memiliki 1 akun permanen
           </div>
         </div>
@@ -836,9 +794,9 @@ export function UnitOccupancyPanel({
         )}
 
         {/* Filter pills + Pencarian */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div
-            className="inline-flex flex-wrap items-center gap-1 rounded-full p-1"
+            className="inline-flex flex-wrap items-center gap-1 rounded-[10px] p-1"
             style={{ backgroundColor: 'var(--canvas)' }}
           >
             {(
@@ -855,13 +813,13 @@ export function UnitOccupancyPanel({
                   key={id}
                   type="button"
                   onClick={() => setFilter(id)}
-                  className="min-h-[34px] rounded-full px-3.5 text-[12.5px] font-semibold tabular-nums transition-all"
+                  className="h-8 rounded-[7px] px-3 text-[12px] font-medium tabular-nums transition-[background-color,color,box-shadow] duration-150"
                   style={
                     active
                       ? {
                           backgroundColor: 'var(--surface)',
-                          color: 'var(--primary)',
-                          boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
+                          color: 'var(--ink)',
+                          boxShadow: '0 1px 2px rgba(17, 24, 39, 0.08)',
                         }
                       : { color: 'var(--muted)' }
                   }
@@ -873,13 +831,16 @@ export function UnitOccupancyPanel({
           </div>
 
           <div className="relative min-w-[240px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              strokeWidth={1.65}
+            />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari blok, kode akun, nama penghuni..."
-              className="field-control w-full pl-10 pr-4 text-[13.5px]"
+              placeholder="Cari blok atau penghuni"
+              className="field-control h-10 w-full pl-9 pr-3.5 text-[13px]"
             />
           </div>
         </div>

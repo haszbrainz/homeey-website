@@ -366,7 +366,7 @@ export function TicketDetailDrawer({
                         fill
                         unoptimized
                         sizes="(max-width: 768px) 90vw, 240px"
-                        className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                        className="object-cover transition-opacity duration-150 group-hover:opacity-90"
                       />
                       <span className="absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-black/55 text-white opacity-90 transition-opacity group-hover:opacity-100">
                         <Maximize2 className="h-3.5 w-3.5" />
@@ -448,11 +448,11 @@ export function TicketDetailDrawer({
           {/* Bagian 4: Linimasa Penanganan (Terbaru / Status Sekarang di Paling Atas) */}
           <section className="space-y-3">
             <div>
-              <h3 className="text-[14.5px] font-bold text-ink">
+              <h3 className="text-[14px] font-semibold text-ink">
                 Linimasa Penanganan
               </h3>
               <p className="mt-0.5 text-[12.5px] text-muted">
-                Status terkini berada paling atas untuk memudahkan pelacakan proses.
+                Status terkini berada paling atas untuk memudahkan pelacakan proses
               </p>
             </div>
 

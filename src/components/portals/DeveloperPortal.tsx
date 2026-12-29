@@ -1,11 +1,8 @@
 'use client';
 
 import {
-  Building2,
+  ArrowRight,
   ClipboardCheck,
-  Clock,
-  Coins,
-  Flame,
   Info,
   Lock,
   PieChart as PieChartIcon,
@@ -133,138 +130,85 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
       ) : (
         <>
           {activeTab === 'portofolio' && (
-            <div className="space-y-6">
-              {/* Kartu Fokus Pengembang */}
-              <section
-                className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] px-6 py-5 sm:px-7"
-                style={{ backgroundColor: '#0F766E', color: '#FFFFFF' }}
-              >
+            <div className="space-y-5">
+              {/* Calm Workspace Action Bar */}
+              <section className="surface-card flex flex-wrap items-center justify-between gap-4 px-6 py-5">
                 <div className="max-w-xl">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h2 className="text-[18px] font-bold leading-snug sm:text-[20px]">
+                    <h2 className="text-[16px] font-semibold leading-snug text-ink">
                       Kualitas Bangunan {portfolio?.estate_name ?? 'Taman Lestari'}
                     </h2>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11.5px] font-semibold">
-                      <Lock className="h-3 w-3" />
-                      Ringkasan Tanpa Identitas
-                    </span>
+                    <StatusChip tone="ok">
+                      <Lock className="h-3 w-3" strokeWidth={1.75} />
+                      <span>Tanpa Identitas</span>
+                    </StatusChip>
                   </div>
-                  <p className="mt-1 text-[13.5px] leading-relaxed text-white/80">
-                    Ringkasan kualitas rumah di seluruh kawasan tanpa identitas penghuni.
+                  <p className="mt-1 text-[13px] text-muted">
+                    Ringkasan mutu pasca-serah-terima di seluruh kawasan tanpa data pribadi penghuni
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => loadAggregates()}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-white px-4 text-[13.5px] font-bold text-[#0F766E] transition-opacity hover:opacity-95"
+                  className="btn-secondary inline-flex h-10 items-center gap-2 px-4 text-[13px]"
                 >
-                  <RefreshCw className="h-4 w-4" />
+                  <RefreshCw className="h-4 w-4 text-muted" strokeWidth={1.65} />
                   <span>Segarkan</span>
                 </button>
               </section>
 
-              {/* 4 KPI Pengembang */}
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">
-                      Rumah serah-terima
-                    </span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <Building2 className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+              {/* 4 KPI Pengembang — numbers only, calm typography */}
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Rumah serah-terima</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {portfolio?.units_count ?? 40} rumah
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted tabular-nums">
+                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
                     {portfolio?.total_tickets ?? 0} total laporan masuk
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">
-                      Lama penyelesaian
-                    </span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--info-bg)',
-                        color: 'var(--info-fg)',
-                      }}
-                    >
-                      <Clock className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Lama penyelesaian</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {portfolio
                       ? `${Number(portfolio.avg_resolution_days).toFixed(1)} hari`
                       : '-'}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted tabular-nums">
-                    Respons awal rata-rata{' '}
+                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                    Respons awal{' '}
                     {portfolio
                       ? `${Number(portfolio.avg_first_response_hours).toFixed(1)} jam`
                       : '-'}
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">Laporan berulang</span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--warn-bg)',
-                        color: 'var(--warn-fg)',
-                      }}
-                    >
-                      <Flame className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[30px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Laporan berulang</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {portfolio ? `${portfolio.repeat_ticket_pct}%` : '-'}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
-                    Keluhan serupa pada rumah yang sama
+                  <div className="mt-2 text-[12px] text-muted">
+                    Keluhan serupa pada unit sama
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-medium text-muted">
-                      Biaya perawatan / rumah
-                    </span>
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: 'var(--primary-soft)',
-                        color: 'var(--primary)',
-                      }}
-                    >
-                      <Coins className="h-[18px] w-[18px]" />
-                    </span>
-                  </div>
-                  <div className="mt-3 text-[26px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Biaya perawatan / rumah</div>
+                  <div className="mt-3 text-[26px] font-semibold leading-none text-ink tabular-nums">
                     {formatIDR(portfolio?.cost_per_unit ?? 0)}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted tabular-nums">
-                    Total biaya {formatIDR(totalCost)}
+                  <div className="mt-2 font-mono text-[12px] text-muted tabular-nums">
+                    Total {formatIDR(totalCost)}
                   </div>
                 </div>
               </div>
 
-              {/* Donut Chart + Bar Chart 6 Jenis Keluhan */}
-              <div className="grid gap-5 lg:grid-cols-2">
+              {/* Asymmetric Overview: Donut Distribution + Actionable Top Recommendation */}
+              <div className="grid gap-4 lg:grid-cols-[1.25fr_0.95fr]">
                 <section className="surface-card p-6">
-                  <h2 className="text-[17px] font-semibold text-ink">
+                  <h2 className="text-[16px] font-semibold text-ink">
                     Sebaran Keluhan (6 Jenis)
                   </h2>
                   <div className="mt-5">
@@ -272,12 +216,49 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
                   </div>
                 </section>
 
-                <section className="surface-card p-6">
-                  <h2 className="text-[17px] font-semibold text-ink">
-                    Jumlah Laporan per Jenis
-                  </h2>
-                  <div className="mt-5">
-                    <CategoryBarChart items={normalizedDefects} mode="count" />
+                <section className="surface-card flex flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-[16px] font-semibold text-ink">
+                        Fokus Perbaikan Spesifikasi
+                      </h2>
+                      <StatusChip tone="warning">Terbanyak</StatusChip>
+                    </div>
+                    <p className="mt-1 text-[13px] text-muted">
+                      Rekomendasi awal dari jenis keluhan paling sering muncul
+                    </p>
+
+                    <div
+                      className="mt-4 rounded-[12px] p-4"
+                      style={{ backgroundColor: 'var(--primary-soft)' }}
+                    >
+                      <div
+                        className="flex items-center gap-2 text-[13px] font-semibold"
+                        style={{ color: 'var(--primary)' }}
+                      >
+                        <ClipboardCheck className="h-4 w-4 shrink-0" strokeWidth={1.65} />
+                        <span className="tabular-nums">
+                          {topDefect.label} · {topDefect.count} laporan
+                        </span>
+                      </div>
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-ink">
+                        {topDefect.recommendation}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between gap-3">
+                    <span className="text-[12px] text-muted">
+                      Saran awal, tetap verifikasi tenaga ahli
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('defect')}
+                      className="btn-secondary inline-flex h-9 min-h-[36px] shrink-0 items-center gap-1.5 px-3.5 text-[12.5px]"
+                    >
+                      <span>Rincian biaya</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} />
+                    </button>
                   </div>
                 </section>
               </div>
@@ -371,72 +352,58 @@ export function DeveloperPortal({ profile }: DeveloperPortalProps) {
           )}
 
           {activeTab === 'keselamatan' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div className="surface-card flex flex-wrap items-center justify-between gap-3 p-6">
                 <div>
-                  <h2 className="text-[18px] font-semibold text-ink">
+                  <h2 className="text-[16px] font-semibold text-ink">
                     Ringkasan Keamanan Kawasan
                   </h2>
-                  <p className="mt-1 text-[13.5px] text-muted">
-                    Gambaran kesiapan respons keamanan kawasan untuk evaluasi fasilitas lingkungan.
+                  <p className="mt-1 text-[13px] text-muted">
+                    Gambaran kesiapan respons keamanan untuk evaluasi fasilitas lingkungan
                   </p>
                 </div>
                 <StatusChip tone="info">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Tanpa identitas pelapor dan tanpa nomor rumah.</span>
+                  <Lock className="h-3.5 w-3.5" strokeWidth={1.65} />
+                  <span>Tanpa identitas pelapor dan nomor rumah</span>
                 </StatusChip>
               </div>
 
-              <div className="grid gap-5 md:grid-cols-3">
-                <div className="surface-card p-6">
-                  <div className="text-[13px] font-medium text-muted">
-                    Total Panggilan Darurat
-                  </div>
-                  <div className="mt-3 text-[34px] font-bold leading-none text-ink tabular-nums">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Total panggilan darurat</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {safetyAgg?.sos_count ?? 0}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Seluruh panggilan darurat di kawasan
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="text-[13px] font-medium text-muted">
-                    Total Laporan Sekitar Warga
-                  </div>
-                  <div className="mt-3 text-[34px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Total laporan warga</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {safetyAgg?.observation_count ?? 0}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
+                  <div className="mt-2 text-[12px] text-muted">
                     Termasuk laporan anonim yang dirahasiakan
                   </div>
                 </div>
 
-                <div className="surface-card p-6">
-                  <div className="text-[13px] font-medium text-muted">
-                    Rata-rata Respons Darurat
-                  </div>
-                  <div className="mt-3 text-[34px] font-bold leading-none text-ink tabular-nums">
+                <div className="surface-card p-5">
+                  <div className="text-[13px] text-muted">Rata-rata respons darurat</div>
+                  <div className="mt-3 text-[28px] font-semibold leading-none text-ink tabular-nums">
                     {safetyAgg ? `${safetyAgg.avg_sos_response_minutes} mnt` : '-'}
                   </div>
-                  <div className="mt-2 text-[12.5px] text-muted">
-                    Target respons Pos Keamanan maksimal 5 menit
+                  <div className="mt-2 text-[12px] text-muted">
+                    Target Pos Keamanan maksimal 5 menit
                   </div>
                 </div>
               </div>
 
-              <div className="surface-card flex items-start gap-3.5 p-6 text-[14px] text-muted">
-                <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    backgroundColor: 'var(--primary-soft)',
-                    color: 'var(--primary)',
-                  }}
-                >
-                  <Shield className="h-5 w-5" />
-                </span>
+              <div className="surface-card flex items-start gap-3 p-5 text-[13.5px] text-muted">
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={1.65} />
                 <div>
-                  <div className="font-semibold text-ink">Privasi warga tetap terjaga</div>
+                  <div className="font-medium text-ink">Privasi warga tetap terjaga</div>
                   <p className="mt-0.5 leading-relaxed">
                     Halaman pengembang hanya menampilkan angka ringkasan kawasan tanpa identitas
                     pelapor, nomor HP, maupun nomor rumah.

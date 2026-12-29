@@ -37,9 +37,9 @@ export function DefectDonutChart({ items }: DefectDonutChartProps) {
                 nameKey="label"
                 cx="50%"
                 cy="50%"
-                innerRadius={58}
-                outerRadius={86}
-                paddingAngle={2.5}
+                innerRadius={62}
+                outerRadius={84}
+                paddingAngle={2}
                 stroke="none"
               >
                 {nonZero.map((entry) => (
@@ -50,11 +50,11 @@ export function DefectDonutChart({ items }: DefectDonutChartProps) {
                 contentStyle={{
                   backgroundColor: 'var(--surface)',
                   border: 'none',
-                  borderRadius: '12px',
+                  borderRadius: '10px',
                   color: 'var(--ink)',
-                  fontSize: '12.5px',
-                  fontWeight: 600,
-                  boxShadow: '0 4px 16px rgba(17, 24, 39, 0.1)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
                 }}
                 formatter={(value: number, name: string) => [`${value} laporan`, name]}
               />
@@ -62,17 +62,17 @@ export function DefectDonutChart({ items }: DefectDonutChartProps) {
           </ResponsiveContainer>
         ) : (
           <div
-            className="flex h-full w-full items-center justify-center rounded-full text-[13px] font-semibold text-muted"
+            className="flex h-full w-full items-center justify-center rounded-full text-[13px] font-medium text-muted"
             style={{ backgroundColor: 'var(--canvas)' }}
           >
             Belum ada data
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[26px] font-bold leading-none text-ink tabular-nums">
+          <span className="text-[26px] font-semibold leading-none text-ink tabular-nums">
             {total}
           </span>
-          <span className="mt-1 text-[11.5px] font-medium text-muted">Total laporan</span>
+          <span className="mt-1 text-[12px] text-muted">Laporan</span>
         </div>
       </div>
 
@@ -82,16 +82,16 @@ export function DefectDonutChart({ items }: DefectDonutChartProps) {
           return (
             <div
               key={row.category}
-              className="flex items-center justify-between gap-2 text-[13.5px]"
+              className="flex items-center justify-between gap-2 text-[13px]"
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: row.color }}
                 />
-                <span className="truncate font-medium text-ink">{row.label}</span>
+                <span className="truncate text-ink">{row.label}</span>
               </span>
-              <span className="shrink-0 font-semibold text-muted tabular-nums">
+              <span className="shrink-0 font-mono text-[12px] text-muted tabular-nums">
                 {row.value} ({pct}%)
               </span>
             </div>

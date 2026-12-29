@@ -76,13 +76,13 @@ export function SideDrawer({
         <div className="flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-6 sm:px-7">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-[19px] font-bold tracking-[-0.015em] text-ink sm:text-[20px]">
+              <h2 className="text-[18px] font-semibold leading-snug text-ink sm:text-[19px]">
                 {title}
               </h2>
               {headerBadge}
             </div>
             {subtitle && (
-              <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">
                 {subtitle}
               </p>
             )}
@@ -92,9 +92,9 @@ export function SideDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel detail"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-canvas text-muted transition-colors hover:bg-surface-high hover:text-ink"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-canvas text-muted transition-colors duration-150 hover:bg-surface-high hover:text-ink"
           >
-            <X className="h-[18px] w-[18px]" />
+            <X className="h-4 w-4" strokeWidth={1.65} />
           </button>
         </div>
 

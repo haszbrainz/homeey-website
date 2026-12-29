@@ -94,17 +94,17 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-[100dvh] w-full bg-canvas">
-      {/* Desktop Full-Height White Sidebar (stroke-free, inspired by Workload + Mobile DESIGN.md) */}
+      {/* Desktop Full-Height Sidebar (248px, 4px grid, quiet chrome) */}
       <aside
-        className="sticky top-0 hidden h-[100dvh] w-[252px] shrink-0 flex-col justify-between bg-surface px-4 py-6 min-[900px]:flex"
+        className="sticky top-0 hidden h-[100dvh] w-[248px] shrink-0 flex-col justify-between bg-surface px-4 py-6 min-[900px]:flex"
         style={{ boxShadow: 'var(--sidebar-shadow)' }}
       >
-        <div className="space-y-7">
+        <div className="space-y-6">
           <div className="px-2">
             <BrandLogo subtitle="Taman Lestari" />
           </div>
 
-          <nav aria-label="Menu utama portal" className="space-y-1.5">
+          <nav aria-label="Menu utama portal" className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.id === activeTab;
@@ -115,17 +115,17 @@ export function PortalShell({
                   type="button"
                   onClick={() => onTabChange(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-[14px] transition-colors duration-150"
+                  className="flex h-10 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-left text-[14px] transition-colors duration-150"
                   style={
                     isActive
                       ? {
                           backgroundColor: 'var(--primary-soft)',
                           color: 'var(--primary)',
-                          fontWeight: 600,
+                          fontWeight: 500,
                         }
                       : {
                           color: 'var(--muted)',
-                          fontWeight: 500,
+                          fontWeight: 400,
                         }
                   }
                   onMouseEnter={(e) => {
@@ -141,33 +141,29 @@ export function PortalShell({
                     }
                   }}
                 >
-                  <span className="flex items-center gap-3 truncate">
-                    <Icon
-                      className="h-[18px] w-[18px] shrink-0"
-                      strokeWidth={isActive ? 2.2 : 1.85}
-                    />
+                  <span className="flex items-center gap-2.5 truncate">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                      <Icon className="h-4 w-4" strokeWidth={1.65} />
+                    </span>
                     <span className="truncate">{item.label}</span>
                   </span>
 
                   {typeof item.badge === 'number' && item.badge > 0 && (
-                    <span
-                      className="inline-flex min-w-[24px] items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums"
-                      style={
-                        item.badgeDanger
-                          ? { backgroundColor: 'var(--danger-solid)', color: '#FFFFFF' }
-                          : isActive
-                          ? {
-                              backgroundColor: 'var(--primary)',
-                              color: 'var(--on-primary)',
-                            }
-                          : {
-                              backgroundColor: 'var(--canvas)',
-                              color: 'var(--ink)',
-                            }
-                      }
-                    >
-                      {item.badge}
-                    </span>
+                    item.badgeDanger ? (
+                      <span
+                        className="inline-flex min-w-[20px] items-center justify-center rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+                        style={{ backgroundColor: 'var(--danger-solid)', color: '#FFFFFF' }}
+                      >
+                        {item.badge}
+                      </span>
+                    ) : (
+                      <span
+                        className="font-mono text-[12px] font-medium tabular-nums"
+                        style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
+                      >
+                        {item.badge}
+                      </span>
+                    )
                   )}
                 </button>
               );
@@ -177,22 +173,16 @@ export function PortalShell({
 
         {/* Bottom Sidebar Footer */}
         <div className="space-y-3">
-          <div className="tonal-block p-3.5">
+          <div className="tonal-block px-3 py-3">
             <div className="flex items-center gap-2.5">
-              <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                style={{
-                  backgroundColor: 'var(--primary-soft)',
-                  color: 'var(--primary)',
-                }}
-              >
-                <Building2 className="h-4 w-4" strokeWidth={2} />
-              </div>
+              <Building2 className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.65} />
               <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-ink">
+                <div className="truncate text-[13px] font-medium text-ink">
                   Taman Lestari
                 </div>
-                <div className="text-[11.5px] text-muted">40 rumah · 48 peta blok</div>
+                <div className="text-[12px] text-muted tabular-nums">
+                  40 rumah · 48 blok
+                </div>
               </div>
             </div>
           </div>
@@ -200,9 +190,9 @@ export function PortalShell({
           <button
             type="button"
             onClick={handleLogout}
-            className="btn-soft flex w-full items-center justify-center gap-2 px-3 text-[13.5px] text-muted hover:text-ink"
+            className="btn-soft flex h-10 w-full items-center justify-center gap-2 px-3 text-[13px] text-muted hover:text-ink"
           >
-            <LogOut className="h-4 w-4" strokeWidth={1.9} />
+            <LogOut className="h-4 w-4" strokeWidth={1.65} />
             <span>Keluar akun</span>
           </button>
         </div>
@@ -210,24 +200,27 @@ export function PortalShell({
 
       {/* Right Workspace Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Airy Top Bar (stroke-free) */}
+        {/* Clean Airy Top Bar (64px rhythm, stroke-free) */}
         <header className="sticky top-0 z-[100] bg-canvas/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7">
             <div className="flex items-center gap-3">
               <div className="min-[900px]:hidden">
                 <BrandLogo compact />
               </div>
-              <h1 className="text-[21px] font-bold tracking-[-0.02em] text-ink sm:text-[23px]">
+              <h1 className="text-[20px] font-semibold leading-tight text-ink sm:text-[22px]">
                 {resolvedTitle}
               </h1>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-3">
               <ThemeSwitcher />
 
-              <div className="hidden items-center gap-2.5 rounded-full bg-surface py-1.5 pl-1.5 pr-4 sm:inline-flex" style={{ boxShadow: 'var(--card-shadow)' }}>
+              <div
+                className="hidden items-center gap-2.5 rounded-[10px] bg-surface py-1.5 pl-2 pr-3 sm:inline-flex"
+                style={{ boxShadow: 'var(--card-shadow)' }}
+              >
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-[12px] font-bold"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-[11px] font-semibold"
                   style={{
                     backgroundColor: 'var(--primary-soft)',
                     color: 'var(--primary)',
@@ -236,10 +229,10 @@ export function PortalShell({
                   {getInitials(profile.full_name)}
                 </span>
                 <div className="leading-tight">
-                  <div className="text-[13px] font-semibold text-ink">
+                  <div className="text-[13px] font-medium text-ink">
                     {profile.full_name}
                   </div>
-                  <div className="text-[11px] font-medium text-muted">
+                  <div className="text-[11px] text-muted">
                     {ROLE_LABELS[profile.role]}
                   </div>
                 </div>
@@ -249,9 +242,9 @@ export function PortalShell({
                 type="button"
                 onClick={handleLogout}
                 aria-label="Keluar akun"
-                className="btn-secondary inline-flex min-h-[38px] items-center gap-1.5 px-3 text-[13px] min-[900px]:hidden"
+                className="btn-secondary inline-flex h-9 min-h-[36px] items-center gap-1.5 px-3 text-[13px] min-[900px]:hidden"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4" strokeWidth={1.65} />
                 <span className="hidden sm:inline">Keluar</span>
               </button>
             </div>
@@ -261,7 +254,7 @@ export function PortalShell({
           <div className="mx-auto max-w-[1360px] px-4 pb-3 min-[900px]:hidden">
             <nav
               aria-label="Menu navigasi mobile"
-              className="surface-card flex gap-1 overflow-x-auto p-1.5"
+              className="surface-card flex gap-1 overflow-x-auto p-1"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -271,36 +264,38 @@ export function PortalShell({
                     key={item.id}
                     type="button"
                     onClick={() => onTabChange(item.id)}
-                    className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3.5 text-[13px] transition-colors"
+                    className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[10px] px-3 text-[13px] transition-colors duration-150"
                     style={
                       isActive
                         ? {
                             backgroundColor: 'var(--primary-soft)',
                             color: 'var(--primary)',
-                            fontWeight: 600,
+                            fontWeight: 500,
                           }
                         : {
                             color: 'var(--muted)',
-                            fontWeight: 500,
+                            fontWeight: 400,
                           }
                     }
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} />
                     <span className="whitespace-nowrap">{item.label}</span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span
-                        className="rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums"
-                        style={
-                          item.badgeDanger
-                            ? { backgroundColor: 'var(--danger-solid)', color: '#FFFFFF' }
-                            : {
-                                backgroundColor: 'var(--primary)',
-                                color: 'var(--on-primary)',
-                              }
-                        }
-                      >
-                        {item.badge}
-                      </span>
+                      item.badgeDanger ? (
+                        <span
+                          className="rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+                          style={{ backgroundColor: 'var(--danger-solid)', color: '#FFFFFF' }}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : (
+                        <span
+                          className="font-mono text-[12px] font-medium tabular-nums"
+                          style={{ color: isActive ? 'var(--primary)' : 'var(--muted)' }}
+                        >
+                          {item.badge}
+                        </span>
+                      )
                     )}
                   </button>
                 );
@@ -353,15 +348,15 @@ export function PortalShell({
               className="sos-banner-live animate-enter flex flex-wrap items-center justify-between gap-3 px-5 py-4"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                  <AlertTriangle className="h-5 w-5 text-white" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-white/15">
+                  <AlertTriangle className="h-4 w-4 text-white" strokeWidth={1.75} />
                 </div>
                 <div>
-                  <div className="text-[15px] font-bold leading-tight tabular-nums">
-                    {activeSosCount} darurat aktif. Tanggapi segera.
+                  <div className="text-[14px] font-semibold leading-tight tabular-nums">
+                    {activeSosCount} panggilan darurat aktif
                   </div>
-                  <div className="mt-0.5 text-[12.5px] text-white/85">
-                    Target respons pertama petugas keamanan & pengelola maksimal 5 menit.
+                  <div className="mt-0.5 text-[12px] text-white/85">
+                    Target respons pertama petugas keamanan dan pengelola maksimal 5 menit
                   </div>
                 </div>
               </div>
@@ -369,7 +364,7 @@ export function PortalShell({
                 <button
                   type="button"
                   onClick={onOpenSafetyTab}
-                  className="inline-flex min-h-[40px] items-center rounded-xl bg-white px-4 text-[13px] font-bold text-[#B91C1C] transition-opacity hover:opacity-95"
+                  className="inline-flex h-9 items-center rounded-[10px] bg-white px-4 text-[13px] font-semibold text-[#B91C1C] transition-opacity hover:opacity-95"
                 >
                   Tanggapi sekarang
                 </button>

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Activity,
   Download,
   MessageSquare,
   RefreshCw,
@@ -125,43 +124,43 @@ export function AuditAndWaLogsPanel({
             Riwayat &amp; Pesan WhatsApp
           </h2>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex items-center gap-1 rounded-full p-1"
+              className="inline-flex items-center gap-1 rounded-[10px] p-1"
               style={{ backgroundColor: 'var(--canvas)' }}
             >
               <button
                 type="button"
                 onClick={() => setSubTab('wa')}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition-all"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150"
                 style={
                   subTab === 'wa'
                     ? {
                         backgroundColor: 'var(--surface)',
-                        color: 'var(--primary)',
-                        boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
+                        color: 'var(--ink)',
+                        boxShadow: '0 1px 2px rgba(17, 24, 39, 0.08)',
                       }
                     : { color: 'var(--muted)' }
                 }
               >
-                <MessageSquare className="h-3.5 w-3.5" />
+                <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.65} />
                 <span className="tabular-nums">Pesan WhatsApp ({waLogs.length})</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSubTab('audit')}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold transition-all"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[7px] px-3 text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150"
                 style={
                   subTab === 'audit'
                     ? {
                         backgroundColor: 'var(--surface)',
-                        color: 'var(--primary)',
-                        boxShadow: '0 1px 4px rgba(17, 24, 39, 0.08)',
+                        color: 'var(--ink)',
+                        boxShadow: '0 1px 2px rgba(17, 24, 39, 0.08)',
                       }
                     : { color: 'var(--muted)' }
                 }
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.65} />
                 <span className="tabular-nums">Riwayat Aktivitas ({auditLogs.length})</span>
               </button>
             </div>
@@ -268,29 +267,27 @@ export function AuditAndWaLogsPanel({
                 return (
                   <div
                     key={log.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3.5 transition-colors hover:bg-surface-subtle"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] px-4 py-3 transition-colors duration-150 hover:bg-surface-subtle"
                   >
-                    <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                        style={
-                          isDenied
-                            ? { backgroundColor: 'var(--danger-bg)', color: 'var(--danger-fg)' }
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: isDenied
+                            ? 'var(--danger-fg)'
                             : isMaster
-                            ? { backgroundColor: 'var(--info-bg)', color: 'var(--info-fg)' }
-                            : { backgroundColor: 'var(--ok-bg)', color: 'var(--ok-fg)' }
-                        }
-                      >
-                        <Activity className="h-4 w-4" />
-                      </span>
+                            ? 'var(--info-fg)'
+                            : 'var(--ok-fg)',
+                        }}
+                      />
                       <div className="min-w-0">
-                        <div className="text-[14px] font-semibold text-ink">
+                        <div className="text-[13.5px] font-medium text-ink">
                           {log.actor_label}
                         </div>
                         <div className="text-[13px] text-muted">{log.action}</div>
                       </div>
                     </div>
-                    <span className="shrink-0 text-[12px] font-medium text-muted tabular-nums">
+                    <span className="shrink-0 font-mono text-[12px] text-muted tabular-nums">
                       {formatDateTime(log.created_at)}
                     </span>
                   </div>

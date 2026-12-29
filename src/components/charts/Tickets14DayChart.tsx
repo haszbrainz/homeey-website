@@ -45,60 +45,60 @@ export function Tickets14DayChart({ tickets }: Tickets14DayChartProps) {
   }
 
   return (
-    <div className="h-[240px] w-full">
+    <div className="h-[260px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={days} margin={{ top: 12, right: 10, left: -24, bottom: 0 }}>
+        <AreaChart data={days} margin={{ top: 12, right: 8, left: -24, bottom: 0 }}>
           <defs>
             <linearGradient id="homeeyTealFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0F766E" stopOpacity={0.16} />
-              <stop offset="100%" stopColor="#0F766E" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.14} />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
-            strokeDasharray="4 4"
+            strokeDasharray="3 4"
             vertical={false}
             stroke="var(--surface-high)"
           />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11.5, fill: 'var(--muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'ui-monospace, monospace' }}
             tickLine={false}
             axisLine={false}
             interval={2}
-            dy={6}
+            dy={8}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 11.5, fill: 'var(--muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--muted)', fontFamily: 'ui-monospace, monospace' }}
             tickLine={false}
             axisLine={false}
           />
           <Tooltip
-            cursor={{ stroke: 'var(--surface-high)', strokeWidth: 1.5 }}
+            cursor={{ stroke: 'var(--surface-high)', strokeWidth: 1 }}
             contentStyle={{
               backgroundColor: 'var(--surface)',
               border: 'none',
-              borderRadius: '12px',
+              borderRadius: '10px',
               color: 'var(--ink)',
-              fontSize: '12.5px',
-              fontWeight: 600,
-              boxShadow: '0 4px 16px rgba(17, 24, 39, 0.1)',
-              padding: '10px 14px',
+              fontSize: '12px',
+              fontWeight: 500,
+              boxShadow: '0 8px 24px rgba(17, 24, 39, 0.08)',
+              padding: '8px 12px',
             }}
-            labelStyle={{ color: 'var(--muted)', marginBottom: '4px', fontWeight: 500 }}
+            labelStyle={{ color: 'var(--muted)', marginBottom: '2px', fontWeight: 400 }}
             formatter={(value: number) => [`${value} laporan`, 'Laporan masuk']}
           />
           <Area
             type="monotone"
             dataKey="count"
             stroke="var(--primary)"
-            strokeWidth={2.5}
+            strokeWidth={2}
             fill="url(#homeeyTealFill)"
             activeDot={{
-              r: 5,
+              r: 4,
               fill: 'var(--primary)',
               stroke: 'var(--surface)',
-              strokeWidth: 2.5,
+              strokeWidth: 2,
             }}
           />
         </AreaChart>

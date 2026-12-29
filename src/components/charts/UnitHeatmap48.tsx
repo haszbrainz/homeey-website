@@ -39,11 +39,11 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
         <span className="tabular-nums">
           {hoveredUnit ? (
             <>
-              <strong className="font-semibold text-ink">Blok {hoveredUnit}</strong>,{' '}
+              <strong className="font-medium text-ink">Blok {hoveredUnit}</strong> ·{' '}
               {hoveredInfo?.total ?? 0} laporan ({hoveredInfo?.open ?? 0} aktif)
             </>
           ) : (
@@ -51,12 +51,12 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
           )}
         </span>
 
-        <div className="flex items-center gap-1.5 text-[11.5px] font-medium">
-          <span>0</span>
+        <div className="flex items-center gap-1.5 text-[11px]">
+          <span className="font-mono">0</span>
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span
               key={lvl}
-              className="inline-block h-3.5 w-3.5 rounded-[5px]"
+              className="inline-block h-3 w-3 rounded-[4px]"
               style={{ backgroundColor: `var(--heat-${lvl})` }}
             />
           ))}
@@ -69,9 +69,9 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
           {HEATMAP_BLOCKS.map((block) => (
             <div
               key={block}
-              className="grid grid-cols-[48px_repeat(12,minmax(0,1fr))] gap-1.5"
+              className="grid grid-cols-[52px_repeat(12,minmax(0,1fr))] gap-1.5"
             >
-              <div className="flex items-center text-[12px] font-semibold text-muted">
+              <div className="flex items-center text-[12px] font-medium text-muted">
                 Blok {block}
               </div>
               {HEATMAP_NUMBERS.map((num) => {
@@ -88,16 +88,16 @@ export function UnitHeatmap48({ tickets }: UnitHeatmap48Props) {
                     onFocus={() => setHoveredUnit(code)}
                     onMouseLeave={() => setHoveredUnit(null)}
                     title={`Blok ${code}: ${stat.total} laporan (${stat.open} aktif)`}
-                    className="flex h-10 flex-col items-center justify-center rounded-lg text-center transition-transform duration-150 hover:scale-[1.06] focus-visible:scale-[1.06]"
+                    className="flex h-10 flex-col items-center justify-center rounded-md text-center transition-opacity duration-150 hover:opacity-80"
                     style={{
                       backgroundColor: `var(--heat-${level})`,
                       color: isHighContrast ? 'var(--heat-fg-high)' : 'var(--heat-fg-low)',
                     }}
                   >
-                    <span className="text-[10.5px] font-semibold leading-none tabular-nums">
+                    <span className="font-mono text-[10px] font-medium leading-none tabular-nums">
                       {code}
                     </span>
-                    <span className="mt-0.5 text-[10px] font-bold leading-none opacity-80 tabular-nums">
+                    <span className="mt-1 font-mono text-[10px] font-semibold leading-none opacity-80 tabular-nums">
                       {stat.total > 0 ? stat.total : '·'}
                     </span>
                   </button>

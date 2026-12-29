@@ -22,7 +22,7 @@ export function StatusChip({ tone, children, className = '' }: StatusChipProps) 
   const { bg, fg } = TONE_VARS[tone];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold leading-none whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium leading-none whitespace-nowrap ${className}`}
       style={{ backgroundColor: bg, color: fg }}
     >
       {children}

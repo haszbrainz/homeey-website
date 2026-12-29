@@ -264,15 +264,15 @@ function LoginFormContent() {
             <BrandLogo inverted subtitle="Taman Lestari" />
           </div>
 
-          <div className="max-w-[500px] pb-3">
-            <h2 className="text-[36px] font-bold leading-[1.14] tracking-[-0.03em] text-white xl:text-[42px]">
-              Rawat Hunian Lebih Tenang.
+          <div className="max-w-[500px] pb-4">
+            <h2 className="text-[36px] font-semibold leading-[1.12] tracking-[-0.02em] text-white xl:text-[42px]">
+              Rawat Hunian Lebih Tenang,
               <br />
-              Kelola Kawasan Lebih Cepat.
+              Kelola Kawasan Lebih Cepat
             </h2>
-            <p className="mt-4 max-w-[430px] text-[15px] leading-[1.6] text-white/80">
-              Pantau laporan warga, jadwal perbaikan, dan keamanan kawasan Taman Lestari dalam
-              satu tempat.
+            <p className="mt-4 max-w-[420px] text-[15px] leading-[1.6] text-white/80">
+              Pantau laporan warga, jadwal perbaikan, status hunian, dan keamanan kawasan Taman
+              Lestari dalam satu ruang kerja.
             </p>
           </div>
         </section>
@@ -280,8 +280,8 @@ function LoginFormContent() {
         {/* Right Floating Rounded Login Card */}
         <section className="flex items-stretch justify-center lg:justify-end">
           <div
-            className="flex w-full max-w-[520px] flex-col justify-between rounded-[24px] bg-surface p-7 sm:p-10 lg:max-w-none lg:p-12"
-            style={{ boxShadow: '0 24px 60px -20px rgba(0, 0, 0, 0.35)' }}
+            className="flex w-full max-w-[520px] flex-col justify-between rounded-[20px] bg-surface p-8 sm:p-10 lg:max-w-none lg:p-12"
+            style={{ boxShadow: '0 20px 56px -20px rgba(0, 0, 0, 0.32)' }}
           >
             {/* Card Top Bar */}
             <div className="flex items-center justify-between gap-3">
@@ -294,31 +294,31 @@ function LoginFormContent() {
             </div>
 
             {/* Clean Centered Form */}
-            <div className="mx-auto my-auto w-full max-w-[380px] py-8">
-              <h1 className="text-[28px] font-bold leading-[1.2] tracking-[-0.025em] text-ink">
-                Selamat Datang
+            <div className="mx-auto my-auto w-full max-w-[384px] py-8">
+              <h1 className="text-[24px] font-semibold leading-[1.2] text-ink">
+                Masuk ke Portal Homeey
               </h1>
-              <p className="mt-2 text-[14.5px] text-muted">
-                Masuk ke portal pengelolaan kawasan Taman Lestari.
+              <p className="mt-2 text-[14px] text-muted">
+                Pengelolaan perawatan dan keamanan Taman Lestari
               </p>
 
               {!envStatus.configured && (
                 <div
-                  className="mt-5 flex items-start gap-2.5 rounded-xl p-3.5 text-[13px] font-medium"
+                  className="mt-5 flex items-start gap-2.5 rounded-[10px] p-3.5 text-[13px] font-medium"
                   style={{ backgroundColor: 'var(--warn-bg)', color: 'var(--warn-fg)' }}
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>Portal belum terhubung ke server.</span>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.65} />
+                  <span>Portal belum terhubung ke server</span>
                 </div>
               )}
 
               {errorMsg && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-2.5 rounded-xl p-3.5 text-[13.5px] font-semibold"
+                  className="mt-5 flex items-start gap-2.5 rounded-[10px] p-3.5 text-[13px] font-medium"
                   style={{ backgroundColor: 'var(--danger-bg)', color: 'var(--danger-fg)' }}
                 >
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.65} />
                   <span className="tabular-nums">
                     {isLocked
                       ? `Terlalu banyak percobaan. Coba lagi dalam ${lockSeconds} detik.`
@@ -330,19 +330,19 @@ function LoginFormContent() {
               {mobileHint && (
                 <div
                   role="status"
-                  className="mt-5 flex items-start gap-2.5 rounded-xl p-3.5 text-[13.5px] font-semibold"
+                  className="mt-5 flex items-start gap-2.5 rounded-[10px] p-3.5 text-[13px] font-medium"
                   style={{ backgroundColor: 'var(--info-bg)', color: 'var(--info-fg)' }}
                 >
-                  <Smartphone className="mt-0.5 h-4 w-4 shrink-0" />
+                  <Smartphone className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.65} />
                   <span>{mobileHint}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div>
                   <label
                     htmlFor="homeey-username"
-                    className="mb-2 block text-[13px] font-semibold text-ink"
+                    className="mb-2 block text-[13px] font-medium text-ink"
                   >
                     Nama pengguna atau email
                   </label>
@@ -350,18 +350,18 @@ function LoginFormContent() {
                     id="homeey-username"
                     type="text"
                     autoComplete="username"
-                    placeholder="Masukkan nama pengguna"
+                    placeholder="pengelola atau master"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     disabled={submitting}
-                    className="field-control h-12 w-full px-4 text-[14.5px]"
+                    className="field-control h-11 w-full px-3.5 text-[14px]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="homeey-password"
-                    className="mb-2 block text-[13px] font-semibold text-ink"
+                    className="mb-2 block text-[13px] font-medium text-ink"
                   >
                     Kata sandi
                   </label>
@@ -374,7 +374,7 @@ function LoginFormContent() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       disabled={submitting}
-                      className="field-control h-12 w-full pl-4 pr-12 text-[14.5px]"
+                      className="field-control h-11 w-full pl-3.5 pr-11 text-[14px]"
                     />
                     <button
                       type="button"
@@ -382,12 +382,12 @@ function LoginFormContent() {
                         showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
                       }
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:text-ink"
+                      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:text-ink"
                     >
                       {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
+                        <EyeOff className="h-4 w-4" strokeWidth={1.65} />
                       ) : (
-                        <Eye className="h-4 w-4" />
+                        <Eye className="h-4 w-4" strokeWidth={1.65} />
                       )}
                     </button>
                   </div>
@@ -396,7 +396,7 @@ function LoginFormContent() {
                 <button
                   type="submit"
                   disabled={submitting || isLocked}
-                  className="btn-primary mt-2 flex h-12 w-full items-center justify-center !rounded-full px-6 text-[15px]"
+                  className="btn-primary mt-2 flex h-11 w-full items-center justify-center px-6 text-[14px]"
                 >
                   <span className="tabular-nums">
                     {submitting
@@ -408,21 +408,21 @@ function LoginFormContent() {
                 </button>
               </form>
 
-              {/* Compact Quick-Fill Bar (Zero Tutorial Text) */}
-              <div className="mt-7">
-                <div className="flex items-center gap-3 text-[12px] font-medium text-muted">
+              {/* Compact Quick-Fill Bar */}
+              <div className="mt-6">
+                <div className="flex items-center gap-3 text-[12px] text-muted">
                   <span className="h-px flex-1 bg-surface-high" />
-                  <span>atau isi akun contoh</span>
+                  <span>Isi cepat akun contoh</span>
                   <span className="h-px flex-1 bg-surface-high" />
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
+                <div className="mt-3 grid grid-cols-3 gap-2">
                   {DEMO_WEB_ACCOUNTS.map((acc) => (
                     <button
                       key={acc.username}
                       type="button"
                       onClick={() => handleQuickFill(acc.username, acc.password)}
-                      className="btn-secondary min-h-[42px] !rounded-full px-3 text-[13px]"
+                      className="btn-secondary h-10 px-3 text-[13px]"
                     >
                       {SHORT_DEMO_LABELS[acc.username] ?? acc.username}
                     </button>
@@ -434,7 +434,7 @@ function LoginFormContent() {
             {/* Minimal Bottom Signature */}
             <div className="flex items-center justify-between text-[12px] text-muted">
               <span>Homeey</span>
-              <span>Kawasan Taman Lestari</span>
+              <span>Taman Lestari</span>
             </div>
           </div>
         </section>
